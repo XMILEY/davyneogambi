@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Name · Filmmaker, Photographer &amp; Designer</title>
+  <meta name="claude:search" content="A dark-mode portfolio template for a filmmaker, photographer and designer. Featured hero carousel, scrolling rails of films, stills and design work, client marquee, about chapters, services and a contact form. Looks like a streaming-service homepage. Placeholder content to be replaced.">
+  <meta name="description" content="Filmmaker, photographer and designer telling stories for music, tech, community and brands.">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta property="og:title" content="Your Name · Now Showing">
+  <meta property="og:description" content="Films, stills and brand design.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try { var t = localStorage.getItem('portfolio-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <a href="#films" class="sr-only">Skip to work</a>
+  <div id="top"></div>
+
+  <nav class="nav" aria-label="Main">
+    <div class="container">
+      <a href="#top" class="nav-brand" aria-label="Home"><span class="logo" aria-hidden="true"></span><span data-bind="name"></span></a>
+      <div class="nav-links" id="navLinks"></div>
+      <div class="nav-spacer"></div>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme" type="button"></button>
+      <a href="#contact" class="btn btn-amber nav-cta">Start a project</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero" id="hero"></header>
+    <div class="rails" id="rails"></div>
+
+    <section class="brands" aria-labelledby="brands-title">
+      <div class="container brands-head"><h2 id="brands-title" class="mono" data-bind="brandsTitle"></h2></div>
+      <div class="marquee"><div class="marquee-track" id="marquee"></div></div>
+    </section>
+
+    <section class="about section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-top">
+          <div>
+            <div class="eyebrow" id="about-title"></div>
+            <div style="height:18px"></div>
+            <p class="about-opener" id="aboutOpener"></p>
+            <p class="about-sign mono" id="aboutSign"></p>
+          </div>
+          <figure class="portrait" id="portrait" style="margin:0"></figure>
+        </div>
+        <div class="chapters" id="chapters"></div>
+      </div>
+    </section>
+
+    <section class="section" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Services</div>
+          <h2 id="services-title">What we can make together</h2>
+          <p id="servicesIntro"></p>
+        </div>
+        <ol class="process" id="process"></ol>
+        <div class="services" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="contact-side">
+          <div class="eyebrow">Start a project</div>
+          <h2 id="contact-title"></h2>
+          <p id="contactText"></p>
+          <div class="direct">
+            <span class="mono" style="color:var(--fg-3)">Or reach me directly</span>
+            <div class="direct-row"><a id="emailLink" href="#"></a><button type="button" class="copy-btn" id="copyBtn">Copy</button></div>
+            <div class="direct-row"><a id="igLink" href="#" target="_blank" rel="noreferrer"></a></div>
+          </div>
+        </div>
+        <form class="form" id="form" novalidate>
+          <div class="field"><label for="f-name">Name</label><input id="f-name" class="input" required autocomplete="name" placeholder="Your name" name="name"></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" class="input" required autocomplete="email" placeholder="you@company.com" type="email" name="email"></div>
+          <div class="field full"><label for="f-company">Company or brand <em>(optional)</em></label><input id="f-company" class="input" autocomplete="organization" placeholder="Who's this for?" name="company"></div>
+          <fieldset class="field full" style="border:0;padding:0;margin:0">
+            <legend class="legend">What do you need?</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" value="Film" name="services"><span>Film</span></label>
+              <label class="chip"><input type="checkbox" value="Photography" name="services"><span>Photography</span></label>
+              <label class="chip"><input type="checkbox" value="Brand design" name="services"><span>Brand design</span></label>
+              <label class="chip"><input type="checkbox" value="Not sure yet" name="services"><span>Not sure yet</span></label>
+            </div>
+          </fieldset>
+          <div class="field full"><label for="f-message">The story</label><textarea id="f-message" name="message" class="input" required placeholder="What are you making, and what should people feel when they see it?"></textarea></div>
+          <div class="field"><label for="f-budget">Budget</label><div class="prefix"><span id="cur">KES</span><input id="f-budget" class="input" inputmode="numeric" name="budget"></div></div>
+          <div class="field"><label for="f-timeline">Timeline <em>(optional)</em></label><input id="f-timeline" class="input" placeholder="e.g. Shoot in March" name="timeline"></div>
+          <div class="form-foot">
+            <button class="btn btn-amber" type="submit" id="sendBtn">Send inquiry</button>
+            <span class="form-note" id="formNote">No prices listed. Your budget helps me shape the right proposal.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credits">
+    <div class="container">
+      <div class="credits-roll">
+        <span class="logo" aria-hidden="true"></span>
+        <div class="credit"><small>Directed, shot &amp; cut by</small><div data-bind="name"></div></div>
+        <div class="credit"><small>Based in</small><div data-bind="city"></div></div>
+        <a href="#contact" class="credits-big">Start a project →</a>
+      </div>
+      <div class="credits-bottom">
+        <span id="copyright"></span>
+        <nav aria-label="Footer" id="footNav"></nav>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="modal" aria-labelledby="m-title">
+    <button class="icon-btn modal-close" id="mClose" aria-label="Close" type="button">✕</button>
+    <div class="modal-media" id="mMedia"></div>
+    <div class="modal-body">
+      <div class="eyebrow" id="mKind"></div>
+      <h2 id="m-title"></h2>
+      <p class="mono modal-meta" id="mMeta"></p>
+      <p class="modal-story" id="mStory"></p>
+      <p class="modal-story" id="mLogline"></p>
+      <dl class="credit-list" id="mCredits"></dl>
+    </div>
+  </dialog>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
