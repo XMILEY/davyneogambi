@@ -77,6 +77,14 @@ window.SITE = {
     {
       id: "stills", title: "Stills", sub: "Events · Music · Candid moments",
       items: [
+        { slug: "aflewo-2026-photos", title: "AFLEWO 2026", sub: "Event photography · 2026", kind: "stills",
+          logline: "The photographs from AFLEWO 2026.",
+          meta: "Event photography · 2026 · SBN Media",
+          colors: ["#7b2cbf", "#240046"], images: [],
+          image: "https://meta.vidflow.co/studio/exznum42/deliverable/o56z0a74/media/y8nujvqe/AFLEWO59.jpg?width=480&height=480&optimize=image",
+          story: "The photographs I took at Aflewo 2026 for SBN Media. The full set is in an online gallery. Use the button below to browse every photo.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
+          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
         { slug: "event-stills", title: "Concert On The Road", sub: "Concert photography · 2026", kind: "stills",
           logline: "Backstage and on stage. Pictures made to give anyone who missed it serious FOMO.",
           meta: "Concert photography · 2026 · Client Name", colors: ["#d62f89", "#2b0a3d"], images: [], image: "",
@@ -94,23 +102,6 @@ window.SITE = {
           logline: "Candid, warm, never stiff.",
           meta: "Event photography · 2026", colors: ["#3a86ff", "#0b1a40"], images: [], image: "",
           story: "The event and your approach.", credits: [["Photography", "Davyne Ogambi"]] }
-      ]
-    },
-    {
-      id: "design", title: "Design", sub: "Identity · Title cards · Key art",
-      items: [
-        { slug: "identity", title: "Personal Identity", sub: "Personal brand identity", kind: "design",
-          logline: "A logo system and the rules for using it.",
-          meta: "Identity design · 2026", colors: ["#d7261e", "#6b0f0b"], images: [], image: "",
-          story: "The idea behind the mark, colours and type.", credits: [["Design", "Davyne Ogambi"]] },
-        { slug: "title-cards", title: "Film Title Cards", sub: "Typography · Thumbnails", kind: "design",
-          logline: "Type that sells the film before it plays.",
-          meta: "Typography · 2025–26", colors: ["#f1f1f1", "#bdbdbd"], dark: true, images: [], image: "",
-          story: "Your process for titles and thumbnails.", credits: [["Design", "Davyne Ogambi"]] },
-        { slug: "key-art", title: "Event Recap Key Art", sub: "Layout · Social graphics", kind: "design",
-          logline: "Recap graphics that stop the scroll.",
-          meta: "Layout · Social · 2026", colors: ["#3a5bff", "#101a66"], images: [], image: "",
-          story: "Formats, templates, turnaround.", credits: [["Design", "Davyne Ogambi"]] }
       ]
     }
   ],
