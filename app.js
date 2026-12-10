@@ -6,6 +6,7 @@
   /* ---------- placeholder poster art (used until you add real images) ---------- */
   function art(item, w, h) {
     if (item.image) return item.image;
+    if (item.youtube) return "https://i.ytimg.com/vi/" + item.youtube + "/maxresdefault.jpg";
     var c = item.colors || ["#444", "#111"];
     var fg = item.dark ? "#111" : "#fff";
     w = w || 1280; h = h || 720;
@@ -26,6 +27,12 @@
       '<rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="100%" fill="url(#d)"/>' + text + "</svg>";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
+
+  /* YouTube thumbnails: fall back to the standard size if no HD version exists */
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && /i\.ytimg\.com\/vi\/[^/]+\/maxresdefault\.jpg/.test(t.src)) t.src = t.src.replace("maxresdefault", "hqdefault");
+  }, true);
 
   var all = [];
   S.rails.forEach(function (r) { r.items.forEach(function (it) { it._rail = r; all.push(it); }); });
@@ -279,7 +286,7 @@
     var it = bySlug(slug); if (!it) return;
     var media = $("#mMedia");
     if (isFilm(it) && it.youtube) {
-      media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(it.title) + '"></iframe>';
+      media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
     } else if (it.images && it.images.length) {
       media.innerHTML = '<div class="gallery">' + it.images.map(function (src) { return '<img loading="lazy" alt="" src="' + esc(src) + '">'; }).join("") + "</div>";
     } else {
@@ -290,6 +297,11 @@
     $("#mMeta").textContent = it.meta || it.sub;
     $("#mStory").textContent = it.story || "";
     $("#mLogline").textContent = "";
+    var ytIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>';
+    var linkHtml = [];
+    if (it.youtube) linkHtml.push('<a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + esc(it.youtube) + '" target="_blank" rel="noreferrer">' + ytIcon + " Watch on YouTube</a>");
+    (it.links || []).forEach(function (l) { linkHtml.push('<a class="btn btn-amber" href="' + esc(l.href) + '" target="_blank" rel="noreferrer">' + esc(l.label) + " ↗</a>"); });
+    $("#mLinks").innerHTML = linkHtml.join("");
     $("#mCredits").innerHTML = (it.credits || []).map(function (c) { return "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>"; }).join("");
     if (!modal.open) { modal.showModal(); document.body.classList.add("lock"); }
     modal.scrollTop = 0;

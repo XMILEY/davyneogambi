@@ -18,34 +18,60 @@ window.SITE = {
   formAccessKey: "2be9c9e7-ffb0-45b8-9bcb-18a7b9380307",   // Web3Forms public key; submissions go to davyneogambi@gmail.com
 
   // Slugs shown in the rotating hero (in order)
-  featured: ["featured-film", "interview-series", "event-stills"],
+  featured: ["most-wanted-highlight", "aflewo-2026", "wedding-film"],
 
   rails: [
     {
-      id: "films", title: "Films", sub: "Directing · Camera · Edit",
+      id: "films", title: "Films", sub: "Events · Weddings · Highlights",
       items: [
-        { slug: "featured-film", title: "Your Featured Film", sub: "Documentary recap · 2026", kind: "film",
-          logline: "One sentence that makes someone press play. What is it, and why should they care?",
-          meta: "Documentary recap · 2026 · Client Name",
-          colors: ["#c1272d", "#3a0a0c"],
-          youtube: "",            // e.g. "dQw4w9WgXcQ" (the part after v=)
-          image: "",              // e.g. "assets/featured-film.jpg"
-          story: "Tell the story behind the project in two or three sentences: the brief, what you shot on, what you're proud of.",
-          credits: [["Director", "Davyne Ogambi"], ["Camera", "Davyne Ogambi"], ["Edit", "Davyne Ogambi"], ["Client", "Client Name"]] },
-        { slug: "interview-series", title: "The Interview Series", sub: "Interview series · 5 episodes · 2026", kind: "film",
-          logline: "Five conversations about where the scene is heading.",
-          meta: "Interview series · 5 episodes · 2026 · Client Name",
-          colors: ["#7b2cbf", "#240046"], youtube: "", image: "",
-          story: "Describe the format, the people, and your role.",
-          credits: [["Director", "Davyne Ogambi"], ["Edit", "Davyne Ogambi"]] },
-        { slug: "short-doc", title: "Short Documentary", sub: "Short documentary", kind: "film",
-          logline: "A short film about something that matters to you.",
-          meta: "Short documentary · 2025", colors: ["#1b6ca8", "#06223a"], youtube: "", image: "",
-          story: "Why you made it and what you learned.", credits: [["Director", "Davyne Ogambi"]] },
-        { slug: "profile-ep1", title: "Profile: Episode 1", sub: "Sports profile · Episode 1", kind: "film",
-          logline: "A profile of someone worth knowing.",
-          meta: "Profile series · 2025", colors: ["#2a9d8f", "#082b27"], youtube: "", image: "",
-          story: "The subject, the access, the cut.", credits: [["Director", "Davyne Ogambi"]] }
+        { slug: "most-wanted-highlight", title: "The Most Wanted · Highlight", sub: "Event highlight · SBN Media", kind: "film",
+          logline: "The night in one watch: the crowd, the stage and the moments in between.",
+          meta: "Event highlight · SBN Media · Kolacopia × Active Vibes KE",
+          colors: ["#c1272d", "#3a0a0c"], youtube: "7686WRECkeU", image: "",
+          story: "The Most Wanted was an event by Kolacopia and Active Vibes KE, produced with SBN Media. I headed the production and covered the night in two ways: as the photographer, and by running the live production. This highlight pulls the best of it into one short film.",
+          credits: [["Production lead", "Davyne Ogambi"], ["Photography", "Davyne Ogambi"], ["Live production", "Davyne Ogambi"], ["Produced under", "SBN Media"], ["Event by", "Kolacopia × Active Vibes KE"]] },
+        { slug: "aflewo-2026", title: "AFLEWO 2026", sub: "Event film + photography · 2026", kind: "film",
+          logline: "Aflewo 2026, covered on video and in stills.",
+          meta: "Event film + photography · 2026 · SBN Media",
+          colors: ["#7b2cbf", "#240046"], youtube: "U-F7glMQw64", image: "",
+          story: "For Aflewo 2026 I shot both the video and the photographs for SBN Media. The film is above, and the full set of photographs is in the online gallery linked below.",
+          links: [{ label: "View the photo gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
+          credits: [["Videography", "Davyne Ogambi"], ["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "wedding-film", title: "Faith & Michael · A Story Called Us", sub: "Wedding film", kind: "film",
+          logline: "A story called us: the full wedding film.",
+          meta: "Wedding film · SBN Media",
+          colors: ["#2a9d8f", "#082b27"], youtube: "TCS--F1-Qes", image: "",
+          story: "I was grateful to shoot Faith and Michael's wedding for SBN Media. This is the full wedding film, made to hold on to the day as it felt.",
+          credits: [["Filmed by", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "wedding-highlight", title: "Faith & Michael · Wedding Highlight", sub: "Wedding highlight", kind: "film",
+          logline: "The short version of A Story Called Us.",
+          meta: "Wedding highlight · SBN Media",
+          colors: ["#1b6ca8", "#06223a"], youtube: "y95NdfHw8LQ", image: "",
+          story: "The highlight cut of Faith and Michael's wedding, for anyone who wants the day in a few minutes. Shot for SBN Media.",
+          credits: [["Filmed by", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
+      ]
+    },
+    {
+      id: "live", title: "Live production", sub: "Live performances · Live streams",
+      items: [
+        { slug: "most-wanted-and-friends", title: "The Most Wanted & Friends", sub: "Live performance · ft. Thukuthela, GL Ceejay & JazzWRLD", kind: "film",
+          logline: "A live set with Thukuthela, GL Ceejay and JazzWRLD.",
+          meta: "Live performance · The Most Wanted · SBN Media",
+          colors: ["#d62f89", "#2b0a3d"], youtube: "2DjxZVDGv84", image: "",
+          story: "A live performance from The Most Wanted featuring Thukuthela, GL Ceejay and JazzWRLD. I headed the production for SBN Media and ran the live production for the night.",
+          credits: [["Production lead", "Davyne Ogambi"], ["Live production", "Davyne Ogambi"], ["Produced under", "SBN Media"], ["Featuring", "Thukuthela, GL Ceejay, JazzWRLD"]] },
+        { slug: "nkosazana-daughter-live", title: "Nkosazana Daughter · Live", sub: "Live performance · The Most Wanted", kind: "film",
+          logline: "Nkosazana Daughter, live at The Most Wanted.",
+          meta: "Live performance · The Most Wanted · SBN Media",
+          colors: ["#e63946", "#3d0a10"], youtube: "j-2B3tCBMOM", image: "",
+          story: "Nkosazana Daughter's live performance at The Most Wanted, captured as part of the live production I headed for SBN Media.",
+          credits: [["Production lead", "Davyne Ogambi"], ["Live production", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "kioli-farewell", title: "Celebrating the Life of John Kioli Kalua", sub: "Farewell service · Live stream · Kitui", kind: "film",
+          logline: "A farewell service in Kitui, streamed live.",
+          meta: "Live stream · Farewell service · Kitui · SBN Media",
+          colors: ["#3a86ff", "#0b1a40"], youtube: "kjK4pInJOrs", image: "",
+          story: "A farewell service celebrating the life of John Kioli Kalua, streamed live from Kitui. I led the live production team for SBN Media.",
+          credits: [["Live production lead", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
       ]
     },
     {
