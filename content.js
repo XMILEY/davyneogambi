@@ -84,24 +84,7 @@ window.SITE = {
           image: "https://meta.vidflow.co/studio/exznum42/deliverable/o56z0a74/media/y8nujvqe/AFLEWO59.jpg?width=480&height=480&optimize=image",
           story: "The photographs I took at Aflewo 2026 for SBN Media. The full set is in an online gallery. Use the button below to browse every photo.",
           links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
-          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
-        { slug: "event-stills", title: "Concert On The Road", sub: "Concert photography · 2026", kind: "stills",
-          logline: "Backstage and on stage. Pictures made to give anyone who missed it serious FOMO.",
-          meta: "Concert photography · 2026 · Client Name", colors: ["#d62f89", "#2b0a3d"], images: [], image: "",
-          story: "Add 6–12 of your best frames to this item's `images` list and they'll show as a gallery.",
-          credits: [["Photography", "Davyne Ogambi"]] },
-        { slug: "conference", title: "Conference '25", sub: "Conference photography · 2025", kind: "stills",
-          logline: "A two-day conference, in the moments between the talks.",
-          meta: "Conference photography · 2025", colors: ["#2f4bff", "#0a0f3d"], images: [], image: "",
-          story: "Venue, brief, turnaround.", credits: [["Photography", "Davyne Ogambi"]] },
-        { slug: "community-hike", title: "Community Hike", sub: "Community photography · 2026", kind: "stills",
-          logline: "A Saturday outdoors with good people.",
-          meta: "Community photography · 2026", colors: ["#e63946", "#3d0a10"], images: [], image: "",
-          story: "What it was and how you shot it.", credits: [["Photography", "Davyne Ogambi"]] },
-        { slug: "mixer", title: "Networking Mixer", sub: "Event photography · 2026", kind: "stills",
-          logline: "Candid, warm, never stiff.",
-          meta: "Event photography · 2026", colors: ["#3a86ff", "#0b1a40"], images: [], image: "",
-          story: "The event and your approach.", credits: [["Photography", "Davyne Ogambi"]] }
+          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
       ]
     }
   ],

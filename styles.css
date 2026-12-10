@@ -63,8 +63,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero-meta{color:var(--fg-3);margin-bottom:28px}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap}
 .hero-frame{position:relative;aspect-ratio:16/9;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;background:var(--bg-2)}
-.hero-poster{position:absolute;inset:0;border:0;padding:0;background:none;opacity:0;transition:opacity .8s;overflow:hidden}
-.hero-poster.on{opacity:1}
+.hero-poster{position:absolute;inset:0;border:0;padding:0;background:none;opacity:0;pointer-events:none;transition:opacity .8s;overflow:hidden}
+.hero-poster.on{opacity:1;pointer-events:auto}
 .hero-poster img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
 .hero-poster:hover img{transform:scale(1.04)}
 .play-badge{position:absolute;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .2s}
