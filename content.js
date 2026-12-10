@@ -4,13 +4,13 @@
    drop real images in /assets and point `image:` at them.
    ========================================================== */
 window.SITE = {
-  name: "Your Name",
+  name: "Davyne Ogambi",
   roles: "Filmmaker · Photographer · Designer",
   city: "Nairobi, Kenya",
-  email: "you@example.com",
-  instagram: "yourhandle",            // without the @
+  email: "davyneogambi@gmail.com",
+  instagram: "bizi4dave",              // without the @
   url: "https://yourname.vercel.app",
-  description: "Your Name is a Nairobi-based filmmaker, photographer and designer telling stories for music, tech, community and brands.",
+  description: "Davyne Ogambi is a Nairobi-based filmmaker, photographer and designer telling stories for music, tech, community and brands.",
 
   // Optional: paste a Formspree / Getform / Web3Forms endpoint to receive
   // inquiries in your inbox. Leave "" to open the visitor's email app instead.
@@ -30,21 +30,21 @@ window.SITE = {
           youtube: "",            // e.g. "dQw4w9WgXcQ" (the part after v=)
           image: "",              // e.g. "assets/featured-film.jpg"
           story: "Tell the story behind the project in two or three sentences: the brief, what you shot on, what you're proud of.",
-          credits: [["Director", "Your Name"], ["Camera", "Your Name"], ["Edit", "Your Name"], ["Client", "Client Name"]] },
+          credits: [["Director", "Davyne Ogambi"], ["Camera", "Davyne Ogambi"], ["Edit", "Davyne Ogambi"], ["Client", "Client Name"]] },
         { slug: "interview-series", title: "The Interview Series", sub: "Interview series · 5 episodes · 2026", kind: "film",
           logline: "Five conversations about where the scene is heading.",
           meta: "Interview series · 5 episodes · 2026 · Client Name",
           colors: ["#7b2cbf", "#240046"], youtube: "", image: "",
           story: "Describe the format, the people, and your role.",
-          credits: [["Director", "Your Name"], ["Edit", "Your Name"]] },
+          credits: [["Director", "Davyne Ogambi"], ["Edit", "Davyne Ogambi"]] },
         { slug: "short-doc", title: "Short Documentary", sub: "Short documentary", kind: "film",
           logline: "A short film about something that matters to you.",
           meta: "Short documentary · 2025", colors: ["#1b6ca8", "#06223a"], youtube: "", image: "",
-          story: "Why you made it and what you learned.", credits: [["Director", "Your Name"]] },
+          story: "Why you made it and what you learned.", credits: [["Director", "Davyne Ogambi"]] },
         { slug: "profile-ep1", title: "Profile: Episode 1", sub: "Sports profile · Episode 1", kind: "film",
           logline: "A profile of someone worth knowing.",
           meta: "Profile series · 2025", colors: ["#2a9d8f", "#082b27"], youtube: "", image: "",
-          story: "The subject, the access, the cut.", credits: [["Director", "Your Name"]] }
+          story: "The subject, the access, the cut.", credits: [["Director", "Davyne Ogambi"]] }
       ]
     },
     {
@@ -54,19 +54,19 @@ window.SITE = {
           logline: "Backstage and on stage. Pictures made to give anyone who missed it serious FOMO.",
           meta: "Concert photography · 2026 · Client Name", colors: ["#d62f89", "#2b0a3d"], images: [], image: "",
           story: "Add 6–12 of your best frames to this item's `images` list and they'll show as a gallery.",
-          credits: [["Photography", "Your Name"]] },
+          credits: [["Photography", "Davyne Ogambi"]] },
         { slug: "conference", title: "Conference '25", sub: "Conference photography · 2025", kind: "stills",
           logline: "A two-day conference, in the moments between the talks.",
           meta: "Conference photography · 2025", colors: ["#2f4bff", "#0a0f3d"], images: [], image: "",
-          story: "Venue, brief, turnaround.", credits: [["Photography", "Your Name"]] },
+          story: "Venue, brief, turnaround.", credits: [["Photography", "Davyne Ogambi"]] },
         { slug: "community-hike", title: "Community Hike", sub: "Community photography · 2026", kind: "stills",
           logline: "A Saturday outdoors with good people.",
           meta: "Community photography · 2026", colors: ["#e63946", "#3d0a10"], images: [], image: "",
-          story: "What it was and how you shot it.", credits: [["Photography", "Your Name"]] },
+          story: "What it was and how you shot it.", credits: [["Photography", "Davyne Ogambi"]] },
         { slug: "mixer", title: "Networking Mixer", sub: "Event photography · 2026", kind: "stills",
           logline: "Candid, warm, never stiff.",
           meta: "Event photography · 2026", colors: ["#3a86ff", "#0b1a40"], images: [], image: "",
-          story: "The event and your approach.", credits: [["Photography", "Your Name"]] }
+          story: "The event and your approach.", credits: [["Photography", "Davyne Ogambi"]] }
       ]
     },
     {
@@ -75,32 +75,32 @@ window.SITE = {
         { slug: "identity", title: "Personal Identity", sub: "Personal brand identity", kind: "design",
           logline: "A logo system and the rules for using it.",
           meta: "Identity design · 2026", colors: ["#d7261e", "#6b0f0b"], images: [], image: "",
-          story: "The idea behind the mark, colours and type.", credits: [["Design", "Your Name"]] },
+          story: "The idea behind the mark, colours and type.", credits: [["Design", "Davyne Ogambi"]] },
         { slug: "title-cards", title: "Film Title Cards", sub: "Typography · Thumbnails", kind: "design",
           logline: "Type that sells the film before it plays.",
           meta: "Typography · 2025–26", colors: ["#f1f1f1", "#bdbdbd"], dark: true, images: [], image: "",
-          story: "Your process for titles and thumbnails.", credits: [["Design", "Your Name"]] },
+          story: "Your process for titles and thumbnails.", credits: [["Design", "Davyne Ogambi"]] },
         { slug: "key-art", title: "Event Recap Key Art", sub: "Layout · Social graphics", kind: "design",
           logline: "Recap graphics that stop the scroll.",
           meta: "Layout · Social · 2026", colors: ["#3a5bff", "#101a66"], images: [], image: "",
-          story: "Formats, templates, turnaround.", credits: [["Design", "Your Name"]] }
+          story: "Formats, templates, turnaround.", credits: [["Design", "Davyne Ogambi"]] }
       ]
     }
   ],
 
   brandsTitle: "Worked with",
   brands: [
-    { name: "Client One", logo: "", href: "" },        // logo: "assets/brands/one.png" (white/transparent works best)
-    { name: "Client Two", logo: "", href: "" },
-    { name: "Client Three", logo: "", href: "" },
-    { name: "Client Four", logo: "", href: "" }
+    { name: "SBN Media", logo: "assets/brands/sbn-media.png", href: "https://www.instagram.com/sbnmedia._/", height: 64 },
+    { name: "CITAM Karen", logo: "assets/brands/citam-karen.png", href: "https://www.instagram.com/citamkaren/", height: 72 },
+    { name: "Kolacopia", logo: "assets/brands/kolacopia.png", href: "https://www.instagram.com/kolacopia/", note: "via SBN Media", height: 64 },
+    { name: "Active Vibes KE", logo: "assets/brands/active-vibes-ke.png", href: "https://www.instagram.com/activevibeske/", note: "via SBN Media", height: 60 }
   ],
 
   about: {
     eyebrow: "About · Liner notes",
     opener: [["I tell stories through ", ""], ["video", "a"], [". Sometimes ", ""], ["stills", "b"], [". Sometimes ", ""], ["a brand", "b"], [".", ""]],
     portrait: "",                       // e.g. "assets/portrait.jpg"
-    portraitAlt: "Portrait of Your Name",
+    portraitAlt: "Portrait of Davyne Ogambi",
     chapters: [
       { label: "Chapter 01 · Where I'm from", title: "Your origin story, one line.", text: "Two or three sentences about where you come from and what shaped how you see things." },
       { label: "Chapter 02 · How I started", title: "The honest beginning.", text: "The first camera, the first project, the first thing you're a little embarrassed by and glad exists." },
