@@ -89,6 +89,35 @@ window.SITE = {
     }
   ],
 
+  // Opening splash shown once per visit (visitors can skip it). Set enabled:false to turn it off.
+  intro: {
+    enabled: true,
+    lines: ["I make things worth watching.", "Films, stills and brands, shaped around the people behind them."],
+    kicker: "Let's make something good.",
+    duration: 7000                      // milliseconds
+  },
+
+  // The "work with me" page at /#creator
+  creator: {
+    eyebrow: "Filmmaker · Photographer · Designer",
+    heading: "Your story, well told.",
+    text: "I'm Davyne, a filmmaker, photographer and designer from Nairobi. I make films, event photography and brand design for music, tech, community and the brands behind them. You bring the idea, and I'll help turn it into something people want to watch and share.",
+    coverEyebrow: "What I cover",
+    coverHeading: "Work I make",
+    formatsEyebrow: "Formats",
+    formatsHeading: "What you can book",
+    formats: ["Event films and recaps", "Interview and artist series", "Concert, event and conference photography", "Posters, key art and social graphics", "Brand identity and logo systems"],
+    // Optional rate card. Leave amount "" to hide it.
+    rate: { label: "Starting rate", amount: "", per: "", includes: [] },
+    // Optional "what I'd make for you" examples. Leave items [] to hide the section.
+    // item: { title: "...", text: "...", image: "assets/x.jpg", href: "https://..." }
+    spec: { eyebrow: "Sample work", heading: "What I'd make for you", text: "", items: [] },
+    briefEyebrow: "Work with me",
+    briefHeading: "Tell me what you're making.",
+    briefText: "Share the idea, who it's for and where it will live. I'll come back with a plan and a quote within two working days.",
+    briefNote: "Every brief gets its own quote."
+  },
+
   brandsTitle: "Worked with",
   brands: [
     { name: "SBN Media", logo: "assets/brands/sbn-media.png", href: "https://www.instagram.com/sbnmedia._/", height: 64 },

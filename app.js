@@ -38,7 +38,7 @@
   var mdesc = $('meta[name="description"]'); if (mdesc) mdesc.content = S.description;
 
   /* nav */
-  var links = S.rails.map(function (r) { return '<a href="#' + r.id + '">' + esc(r.title) + "</a>"; }).concat(['<a href="#about">About</a>', '<a href="#services">Services</a>']);
+  var links = S.rails.map(function (r) { return '<a href="#' + r.id + '">' + esc(r.title) + "</a>"; }).concat(['<a href="#about">About</a>', '<a href="#services">Services</a>']).concat(S.creator ? ['<a href="#creator">Work with me</a>'] : []);
   $("#navLinks").innerHTML = links.join("");
 
   /* ---------- theme ---------- */
@@ -154,17 +154,13 @@
     (navigator.clipboard ? navigator.clipboard.writeText(S.email) : Promise.reject()).then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Press Ctrl+C"; });
     setTimeout(function () { b.textContent = "Copy"; }, 1800);
   });
-  $("#form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var f = e.target, note = $("#formNote");
-    if (!f.checkValidity()) { f.reportValidity(); return; }
-    var d = new FormData(f), svc = d.getAll("services").join(", ") || "—";
-    var body = "Name: " + d.get("name") + "\nEmail: " + d.get("email") + "\nCompany: " + (d.get("company") || "—") + "\nNeeds: " + svc + "\nBudget: " + S.contact.currency + " " + (d.get("budget") || "—") + "\nTimeline: " + (d.get("timeline") || "—") + "\n\n" + d.get("message");
+  /* send a form: Web3Forms/Formspree endpoint if set, otherwise open the visitor's email app */
+  function deliver(f, note, btn, d, subject, body) {
     if (S.formEndpoint) {
-      $("#sendBtn").disabled = true; note.textContent = "Sending…";
+      btn.disabled = true; note.textContent = "Sending…";
       if (S.formAccessKey) {
         d.append("access_key", S.formAccessKey);
-        d.append("subject", "Project inquiry from " + d.get("name"));
+        d.append("subject", subject);
         d.append("from_name", "Portfolio website");
         d.append("replyto", d.get("email"));
       }
@@ -172,16 +168,110 @@
         .then(function (r) { return r.json().catch(function () { return { success: r.ok }; }); })
         .then(function (j) { if (j.success === false) throw 0; f.reset(); note.textContent = "Sent. I'll reply within two working days."; })
         .catch(function () { note.textContent = "Couldn't send. Please email me directly instead."; })
-        .finally(function () { $("#sendBtn").disabled = false; });
+        .finally(function () { btn.disabled = false; });
     } else {
-      location.href = "mailto:" + S.email + "?subject=" + encodeURIComponent("Project inquiry from " + d.get("name")) + "&body=" + encodeURIComponent(body);
+      location.href = "mailto:" + S.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
       note.textContent = "Opening your email app…";
     }
+  }
+  $("#form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    var d = new FormData(f), svc = d.getAll("services").join(", ") || "—";
+    var body = "Name: " + d.get("name") + "\nEmail: " + d.get("email") + "\nCompany: " + (d.get("company") || "—") + "\nNeeds: " + svc + "\nBudget: " + S.contact.currency + " " + (d.get("budget") || "—") + "\nTimeline: " + (d.get("timeline") || "—") + "\n\n" + d.get("message");
+    deliver(f, $("#formNote"), $("#sendBtn"), d, "Project inquiry from " + d.get("name"), body);
   });
 
   /* ---------- footer ---------- */
   $("#copyright").textContent = "© " + new Date().getFullYear() + " " + S.name;
-  $("#footNav").innerHTML = '<a href="https://instagram.com/' + esc(S.instagram) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a><a href="#top">Back to top</a>';
+  $("#footNav").innerHTML = '<a href="https://instagram.com/' + esc(S.instagram) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.creator ? '<a href="#creator">Work with me</a>' : "") + '<a href="#top">Back to top</a>';
+
+  /* ---------- intro splash ---------- */
+  (function () {
+    var el = $("#intro"), I = S.intro;
+    if (!el) return;
+    if (!I || I.enabled === false || document.documentElement.classList.contains("no-intro")) { el.remove(); return; }
+    var parts = S.name.split(" "), first = parts.shift();
+    $("#introName").innerHTML = esc(first) + (parts.length ? "<br>" + esc(parts.join(" ")) : "");
+    $("#introRoles").textContent = (S.roles + " · " + S.city).toUpperCase();
+    $("#introL1").textContent = (I.lines && I.lines[0]) || "";
+    $("#introL2").textContent = (I.lines && I.lines[1]) || "";
+    $("#introKicker").textContent = I.kicker || "";
+    var ms = I.duration || 7000, done = false;
+    el.style.setProperty("--intro-ms", ms + "ms");
+    document.body.classList.add("intro-open");
+    el.classList.add("play");
+    function end() {
+      if (done) return; done = true;
+      try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
+      el.classList.add("out");
+      document.body.classList.remove("intro-open");
+      setTimeout(function () { el.remove(); }, 700);
+    }
+    var timer = setTimeout(end, ms);
+    $("#introSkip").addEventListener("click", function () { clearTimeout(timer); end(); });
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape" && !done) { clearTimeout(timer); end(); document.removeEventListener("keydown", k); } });
+    $("#introSkip").focus({ preventScroll: true });
+  })();
+
+  /* ---------- creator page (#creator) ---------- */
+  var C = S.creator;
+  if (C && $("#creator")) {
+    var igUrl = "https://instagram.com/" + S.instagram;
+    var portraitHtml = (A.portrait ? '<img alt="' + esc(A.portraitAlt) + '" src="' + esc(A.portrait) + '">' : '<div class="portrait-ph"><span>Add your portrait<br><small>assets/portrait.jpg</small></span></div>') + "<figcaption>" + esc(S.name + " · " + S.city) + "</figcaption>";
+    var cover = S.services.map(function (s, i) { return '<article class="service"><span class="mono">0' + (i + 1) + "</span><h3>" + esc(s.title) + "</h3><ul>" + s.list.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></article>"; }).join("");
+    var rate = C.rate && C.rate.amount ? '<aside class="cr-rate"><span class="mono">' + esc(C.rate.label || "Starting rate") + "</span><b>" + esc(C.rate.amount) + "</b>" + (C.rate.per ? "<small>" + esc(C.rate.per) + "</small>" : "") + ((C.rate.includes || []).length ? "<ul>" + C.rate.includes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + '<a class="btn btn-amber" href="#creator-brief">Get a quote</a></aside>' : "";
+    var spec = C.spec && (C.spec.items || []).length ? '<section class="cr-sec"><div class="container"><div class="eyebrow">' + esc(C.spec.eyebrow) + "</div><h2>" + esc(C.spec.heading) + "</h2>" + (C.spec.text ? "<p class=\"cr-lead\">" + esc(C.spec.text) + "</p>" : "") + '<div class="cr-spec">' + C.spec.items.map(function (it) {
+      var media = it.image ? '<img loading="lazy" alt="" src="' + esc(it.image) + '">' : "";
+      var inner = media + "<h3>" + esc(it.title) + "</h3><p>" + esc(it.text || "") + "</p>" + (it.href ? '<span class="cr-link">Watch ↗</span>' : "");
+      return it.href ? '<a class="cr-spec-item" href="' + esc(it.href) + '" target="_blank" rel="noreferrer">' + inner + "</a>" : '<div class="cr-spec-item">' + inner + "</div>";
+    }).join("") + "</div></div></section>" : "";
+    var opts = function (list) { return list.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join(""); };
+    $("#creator").innerHTML =
+      '<header class="cr-top"><div class="container"><a href="#top" class="cr-back"><span aria-hidden="true">←</span><span class="logo" aria-hidden="true"></span><span>Full portfolio</span></a><a href="#creator-brief" class="btn btn-amber nav-cta">Work with me</a></div></header>' +
+      '<section class="cr-hero"><div class="container cr-hero-grid"><div><div class="eyebrow">' + esc(C.eyebrow) + "</div><h1>" + esc(C.heading) + "</h1><p class=\"cr-lead\">" + esc(C.text) + '</p><div class="cr-cards">' +
+        '<a class="cr-card" href="' + esc(igUrl) + '" target="_blank" rel="noreferrer"><span class="mono">Instagram</span><b>@' + esc(S.instagram) + '</b></a>' +
+        '<a class="cr-card" href="mailto:' + esc(S.email) + '"><span class="mono">Email</span><b>' + esc(S.email) + '</b></a>' +
+        '<div class="cr-card"><span class="mono">Brands &amp; clients</span><b>' + S.brands.length + "</b></div></div>" +
+        '<div class="cr-actions"><a class="btn btn-amber" href="#creator-brief">Send a brief</a><a class="btn btn-ghost" href="#films">See my films</a></div></div>' +
+        '<figure class="portrait" style="margin:0">' + portraitHtml + "</figure></div></section>" +
+      '<section class="cr-sec"><div class="container"><div class="eyebrow">' + esc(C.coverEyebrow) + "</div><h2>" + esc(C.coverHeading) + '</h2><div class="services">' + cover + "</div></div></section>" +
+      spec +
+      '<section class="cr-sec"><div class="container cr-formats"><div><div class="eyebrow">' + esc(C.formatsEyebrow) + "</div><h2>" + esc(C.formatsHeading) + "</h2><ul class=\"cr-list\">" + C.formats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>" + rate + "</div></section>" +
+      '<section class="cr-sec"><div class="container"><ol class="process">' + S.process.map(function (p, i) { return '<li><span class="mono">Step ' + (i + 1) + "</span><b>" + esc(p[0]) + "</b><p>" + esc(p[1]) + "</p></li>"; }).join("") + "</ol></div></section>" +
+      '<section class="cr-sec cr-brief" id="creator-brief"><div class="container contact-grid"><div class="contact-side"><div class="eyebrow">' + esc(C.briefEyebrow) + "</div><h2>" + esc(C.briefHeading) + "</h2><p>" + esc(C.briefText) + '</p><div class="direct"><span class="mono" style="color:var(--fg-3)">Or email</span><div class="direct-row"><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a></div></div></div>" +
+        '<form class="form" id="briefForm" novalidate>' +
+        '<div class="field"><label for="b-brand">Brand or company</label><input id="b-brand" class="input" name="brand" placeholder="Brand name" autocomplete="organization"></div>' +
+        '<div class="field"><label for="b-project">Project</label><input id="b-project" class="input" name="project" placeholder="What should I make?"></div>' +
+        '<div class="field"><label for="b-name">Your name</label><input id="b-name" class="input" name="name" required autocomplete="name" placeholder="Your name"></div>' +
+        '<div class="field"><label for="b-email">Email</label><input id="b-email" class="input" name="email" type="email" required autocomplete="email" placeholder="you@brand.com"></div>' +
+        '<div class="field"><label for="b-need">What do you need?</label><select id="b-need" class="input" name="need">' + opts(["Film", "Photography", "Brand design", "A mix of these", "Not sure yet"]) + "</select></div>" +
+        '<div class="field"><label for="b-count">How many pieces?</label><select id="b-count" class="input" name="count">' + opts(["One", "2 to 3", "4 to 6", "A series or ongoing"]) + "</select></div>" +
+        '<div class="field full"><label for="b-brief">The brief</label><textarea id="b-brief" name="message" class="input" required placeholder="What\'s the story, and where will it be seen?"></textarea></div>' +
+        '<div class="field"><label for="b-budget">Budget</label><div class="prefix"><span>' + esc(S.contact.currency) + '</span><input id="b-budget" class="input" inputmode="numeric" name="budget" placeholder="' + esc(S.contact.budgetPlaceholder) + '"></div></div>' +
+        '<div class="field"><label for="b-timeline">Timeline <em>(optional)</em></label><input id="b-timeline" class="input" name="timeline" placeholder="e.g. Live by March"></div>' +
+        '<div class="form-foot"><button class="btn btn-amber" type="submit" id="briefBtn">Send brief</button><span class="form-note" id="briefNote">' + esc(C.briefNote) + "</span></div></form></div></section>" +
+      '<footer class="cr-foot"><div class="container"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + '</span><nav aria-label="Creator footer"><a href="#top">Full portfolio</a><a href="' + esc(igUrl) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a></nav></div></footer>';
+    $("#briefForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target;
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      var d = new FormData(f);
+      var body = "Name: " + d.get("name") + "\nEmail: " + d.get("email") + "\nBrand: " + (d.get("brand") || "—") + "\nProject: " + (d.get("project") || "—") + "\nNeeds: " + d.get("need") + "\nPieces: " + d.get("count") + "\nBudget: " + S.contact.currency + " " + (d.get("budget") || "—") + "\nTimeline: " + (d.get("timeline") || "—") + "\n\n" + d.get("message");
+      deliver(f, $("#briefNote"), $("#briefBtn"), d, "Brief from " + d.get("name") + (d.get("brand") ? " (" + d.get("brand") + ")" : ""), body);
+    });
+  }
+
+  /* ---------- which page: portfolio or creator ---------- */
+  function setView() {
+    var cr = !!C && /^#creator/.test(location.hash), was = document.body.classList.contains("view-creator");
+    document.body.classList.toggle("view-creator", cr);
+    if (cr !== was) {
+      var id = decodeURIComponent(location.hash.slice(1)), t = id && id !== "creator" && !/^work\//.test(id) ? document.getElementById(id) : null;
+      if (t) t.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
 
   /* ---------- project modal (#work/slug) ---------- */
   var modal = $("#modal");
@@ -214,6 +304,6 @@
   document.addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); history.pushState(null, "", "#work/" + o.dataset.open); openWork(o.dataset.open); }
   });
-  function route() { var m = location.hash.match(/^#work\/(.+)$/); if (m) openWork(m[1]); else closeWork(); }
+  function route() { setView(); var m = location.hash.match(/^#work\/(.+)$/); if (m) openWork(m[1]); else closeWork(); }
   window.addEventListener("hashchange", route); route();
 })();

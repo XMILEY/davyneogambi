@@ -230,3 +230,82 @@ textarea.input{min-height:130px;resize:vertical}
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 [data-theme="light"] .eyebrow,[data-theme="light"] .chapter .mono,[data-theme="light"] .service .mono{color:#a56a00}
+
+/* ===== intro splash ===== */
+.no-intro .intro{display:none}
+body.intro-open{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;text-align:center;color:#f4f2ee;background:radial-gradient(120% 60% at 50% 115%,rgba(214,32,32,.55),rgba(214,32,32,0) 60%),#0a0a0a;transition:opacity .6s ease,transform .6s ease,filter .6s ease}
+.intro.out{opacity:0;transform:scale(1.03);filter:blur(8px);pointer-events:none}
+.intro-inner{display:grid;justify-items:center;gap:0;max-width:760px}
+.intro-logo{width:64px;height:64px;border-radius:18px;margin-bottom:26px}
+.intro-logo::after{inset:16px}
+.intro-name{font-family:var(--display);font-size:clamp(3rem,11vw,7.2rem);line-height:.98;letter-spacing:-.01em}
+.intro-roles{margin:22px 0 0;font-family:var(--mono);font-size:clamp(.62rem,1.6vw,.8rem);letter-spacing:.2em;color:var(--amber)}
+.intro-line{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:400;line-height:1.35;color:#e9e6df}
+#introL1{margin-top:44px}
+#introL2{margin-top:10px;max-width:30ch}
+.intro-kicker{margin:40px 0 0;font-family:var(--mono);font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:#e0443e}
+.intro-skip{position:absolute;right:24px;bottom:28px;font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#d8d5ce;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 16px;transition:background .2s}
+.intro-skip:hover{background:rgba(255,255,255,.16)}
+.intro-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#d62020;transform-origin:left;transform:scaleX(0)}
+.intro-logo,.intro-name,.intro-roles,.intro-line,.intro-kicker{opacity:0}
+.intro.play .intro-logo{animation:introIn .7s .1s both}
+.intro.play .intro-name{animation:introRise .9s .4s both}
+.intro.play .intro-roles{animation:introIn .8s 1.2s both}
+.intro.play #introL1{animation:introBlur .9s 2.2s both}
+.intro.play #introL2{animation:introBlur .9s 3.4s both}
+.intro.play .intro-kicker{animation:introIn .8s 4.8s both}
+.intro.play .intro-bar{animation:introBar var(--intro-ms,7s) linear both}
+@keyframes introIn{from{opacity:0}to{opacity:1}}
+@keyframes introRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes introBlur{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+@keyframes introBar{to{transform:scaleX(1)}}
+
+/* ===== creator page ===== */
+.creator{display:none}
+body.view-creator .creator{display:block}
+body.view-creator .nav,body.view-creator main,body.view-creator .credits{display:none}
+.cr-top{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.cr-top .container{display:flex;align-items:center;justify-content:space-between;height:68px}
+.cr-back{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:.92rem}
+.cr-back .logo{width:24px;height:24px;border-radius:7px}
+.cr-back .logo::after{inset:6px}
+.cr-hero{padding:72px 0 40px;background:radial-gradient(70% 60% at 85% 0,rgba(214,32,32,.14),transparent 70%)}
+.cr-hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:64px;align-items:center}
+.cr-hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,5.2rem);line-height:1;margin:18px 0 22px}
+.cr-lead{font-size:1.08rem;color:var(--fg-2);max-width:56ch;margin:0}
+.cr-cards{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 26px}
+.cr-card{display:grid;gap:4px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2);text-decoration:none;min-width:130px;transition:border-color .2s,transform .2s}
+a.cr-card:hover{border-color:var(--amber);transform:translateY(-2px)}
+.cr-card .mono{font-size:.62rem;color:var(--fg-3)}
+.cr-card b{font-size:.98rem;overflow-wrap:anywhere}
+.cr-actions{display:flex;flex-wrap:wrap;gap:12px}
+.cr-sec{padding:84px 0;border-top:1px solid var(--line)}
+.cr-sec h2{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,4.6vw,3.2rem);line-height:1.05;margin:14px 0 30px}
+.cr-formats{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:start}
+.cr-list{list-style:none;margin:0;padding:0}
+.cr-list li{padding:17px 0;border-bottom:1px solid var(--line);font-weight:600;font-size:1.05rem}
+.cr-rate{background:var(--bg-2);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:10px}
+.cr-rate b{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.05}
+.cr-rate small{color:var(--fg-3)}
+.cr-rate ul{margin:6px 0 10px;padding-left:18px;color:var(--fg-2)}
+.cr-spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;margin-top:30px}
+.cr-spec-item{display:grid;gap:8px;align-content:start;text-decoration:none}
+.cr-spec-item img{border-radius:14px;width:100%;aspect-ratio:9/16;object-fit:cover}
+.cr-spec-item h3{margin:6px 0 0}
+.cr-spec-item p{margin:0;color:var(--fg-2)}
+.cr-link{font-size:.88rem;font-weight:700;color:var(--amber)}
+.cr-foot{border-top:1px solid var(--line);padding:30px 0;font-size:.84rem;color:var(--fg-3)}
+.cr-foot .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.cr-foot nav{display:flex;gap:22px}
+.cr-foot a{text-decoration:none}.cr-foot a:hover{color:var(--fg)}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--fg-3) 50%),linear-gradient(135deg,var(--fg-3) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+[data-theme="light"] .cr-hero .eyebrow,[data-theme="light"] .cr-sec .eyebrow,[data-theme="light"] .cr-link{color:#a56a00}
+@media (max-width:980px){
+  .cr-hero-grid,.cr-formats{grid-template-columns:1fr;gap:40px}
+  .cr-hero{padding-top:44px}
+  .cr-sec{padding:64px 0}
+}
+@media (max-width:560px){
+  .intro-skip{right:16px;bottom:20px}
+}
