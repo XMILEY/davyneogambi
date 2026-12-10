@@ -162,8 +162,15 @@
     var body = "Name: " + d.get("name") + "\nEmail: " + d.get("email") + "\nCompany: " + (d.get("company") || "—") + "\nNeeds: " + svc + "\nBudget: " + S.contact.currency + " " + (d.get("budget") || "—") + "\nTimeline: " + (d.get("timeline") || "—") + "\n\n" + d.get("message");
     if (S.formEndpoint) {
       $("#sendBtn").disabled = true; note.textContent = "Sending…";
+      if (S.formAccessKey) {
+        d.append("access_key", S.formAccessKey);
+        d.append("subject", "Project inquiry from " + d.get("name"));
+        d.append("from_name", "Portfolio website");
+        d.append("replyto", d.get("email"));
+      }
       fetch(S.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: d })
-        .then(function (r) { if (!r.ok) throw 0; f.reset(); note.textContent = "Sent. I'll reply within two working days."; })
+        .then(function (r) { return r.json().catch(function () { return { success: r.ok }; }); })
+        .then(function (j) { if (j.success === false) throw 0; f.reset(); note.textContent = "Sent. I'll reply within two working days."; })
         .catch(function () { note.textContent = "Couldn't send. Please email me directly instead."; })
         .finally(function () { $("#sendBtn").disabled = false; });
     } else {

@@ -14,7 +14,8 @@ window.SITE = {
 
   // Optional: paste a Formspree / Getform / Web3Forms endpoint to receive
   // inquiries in your inbox. Leave "" to open the visitor's email app instead.
-  formEndpoint: "",
+  formEndpoint: "https://api.web3forms.com/submit",
+  formAccessKey: "2be9c9e7-ffb0-45b8-9bcb-18a7b9380307",   // Web3Forms public key; submissions go to davyneogambi@gmail.com
 
   // Slugs shown in the rotating hero (in order)
   featured: ["featured-film", "interview-series", "event-stills"],
