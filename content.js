@@ -170,7 +170,7 @@ window.SITE = {
   about: {
     eyebrow: "About · Liner notes",
     opener: [["I tell stories through ", ""], ["video", "a"], [". Sometimes ", ""], ["stills", "b"], [". Sometimes ", ""], ["a brand", "b"], [".", ""]],
-    portrait: "",                       // e.g. "assets/portrait.jpg"
+    portrait: "assets/portrait.jpg",
     portraitAlt: "Portrait of Davyne Ogambi",
     chapters: [
       { label: "Chapter 01 · Where I'm from", title: "Your origin story, one line.", text: "Two or three sentences about where you come from and what shaped how you see things." },
