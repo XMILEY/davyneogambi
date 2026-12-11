@@ -89,7 +89,7 @@ window.SITE = {
         { slug: "kioli-bts", title: "Behind the Scenes · Live Stream Crew", sub: "BTS · John Kioli Kalua live stream", kind: "reel",
           logline: "The crew behind the live stream.",
           meta: "Behind the scenes · Instagram reel · SBN Media",
-          colors: ["#3a86ff", "#0b1a40"], instagram: "DePXXujMTjd",
+          colors: ["#3a86ff", "#0b1a40"], instagram: "DePXXujMTjd", image: "assets/reels/kioli-bts.jpg",
           story: "Behind the scenes with the crew I worked with on the live stream of John Kioli Kalua's farewell service. Shot and edited by Davyne Ogambi. The full live stream is on YouTube: use the button below.",
           links: [{ label: "Watch the full live stream", href: "https://www.youtube.com/watch?v=kjK4pInJOrs" }],
           credits: [["Shot & edited", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
