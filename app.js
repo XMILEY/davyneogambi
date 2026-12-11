@@ -113,11 +113,11 @@
   /* ---------- rails ---------- */
   var chev = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") + '"/></svg>'; };
   $("#rails").innerHTML = S.rails.map(function (r) {
-    return '<section class="rail" id="' + r.id + '" aria-labelledby="' + r.id + '-title"><div class="container">' +
+    return '<section class="rail' + (r.portrait ? " rail-portrait" : "") + '" id="' + r.id + '" aria-labelledby="' + r.id + '-title"><div class="container">' +
       '<div class="rail-head"><h2 id="' + r.id + '-title">' + esc(r.title) + "</h2><p>" + esc(r.sub) + "</p>" +
       '<div class="arrows"><button class="icon-btn" data-dir="-1" aria-label="Scroll ' + esc(r.title) + ' left" type="button">' + chev(-1) + '</button><button class="icon-btn" data-dir="1" aria-label="Scroll ' + esc(r.title) + ' right" type="button">' + chev(1) + "</button></div></div>" +
       '<div class="rail-track">' + r.items.map(function (it) {
-        return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + art(it, 800, 450) + '"></div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">' + esc(it.sub) + "</span></div></a>";
+        return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + (r.portrait ? art(it, 450, 800) : art(it, 800, 450)) + '"></div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">' + esc(it.sub) + "</span></div></a>";
       }).join("") + "</div></div></section>";
   }).join("");
   document.querySelectorAll(".rail").forEach(function (rail) {
@@ -156,6 +156,13 @@
   $("#f-budget").placeholder = S.contact.budgetPlaceholder;
   $("#emailLink").href = "mailto:" + S.email; $("#emailLink").textContent = S.email;
   $("#igLink").href = "https://instagram.com/" + S.instagram; $("#igLink").textContent = "Instagram @" + S.instagram;
+  var telHref = "tel:" + (S.phone || "").replace(/[^+\d]/g, ""), phoneShow = S.phoneDisplay || S.phone || "";
+  if (S.phone) { $("#phoneLink").href = telHref; $("#phoneLink").textContent = "Call " + phoneShow; } else { $("#phoneLink").parentNode.remove(); }
+  function partnerPill() {
+    var P = S.partner; if (!P) return "";
+    return '<a class="partner" href="' + esc(P.href) + '" target="_blank" rel="noreferrer">' + (P.logo ? '<img class="mono-logo" alt="" src="' + esc(P.logo) + '">' : "") + "<span>" + esc(P.prefix) + " <b>" + esc(P.name) + '</b></span><span class="partner-handle">' + esc(P.handle) + " ↗</span></a>";
+  }
+  $("#partnerBrand").innerHTML = partnerPill(); $("#partnerFoot").innerHTML = partnerPill();
   $("#copyBtn").addEventListener("click", function () {
     var b = this;
     (navigator.clipboard ? navigator.clipboard.writeText(S.email) : Promise.reject()).then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Press Ctrl+C"; });
@@ -192,7 +199,7 @@
 
   /* ---------- footer ---------- */
   $("#copyright").textContent = "© " + new Date().getFullYear() + " " + S.name;
-  $("#footNav").innerHTML = '<a href="https://instagram.com/' + esc(S.instagram) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.creator ? '<a href="#creator">Work with me</a>' : "") + '<a href="#top">Back to top</a>';
+  $("#footNav").innerHTML = '<a href="https://instagram.com/' + esc(S.instagram) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.phone ? '<a href="' + telHref + '">Call</a>' : "") + (S.creator ? '<a href="#creator">Work with me</a>' : "") + '<a href="#top">Back to top</a>';
 
   /* ---------- intro splash ---------- */
   (function () {
@@ -240,14 +247,15 @@
       '<section class="cr-hero"><div class="container cr-hero-grid"><div><div class="eyebrow">' + esc(C.eyebrow) + "</div><h1>" + esc(C.heading) + "</h1><p class=\"cr-lead\">" + esc(C.text) + '</p><div class="cr-cards">' +
         '<a class="cr-card" href="' + esc(igUrl) + '" target="_blank" rel="noreferrer"><span class="mono">Instagram</span><b>@' + esc(S.instagram) + '</b></a>' +
         '<a class="cr-card" href="mailto:' + esc(S.email) + '"><span class="mono">Email</span><b>' + esc(S.email) + '</b></a>' +
+        (S.phone ? '<a class="cr-card" href="' + telHref + '"><span class="mono">Phone</span><b>' + esc(phoneShow) + '</b></a>' : "") +
         '<div class="cr-card"><span class="mono">Brands &amp; clients</span><b>' + S.brands.length + "</b></div></div>" +
-        '<div class="cr-actions"><a class="btn btn-amber" href="#creator-brief">Send a brief</a><a class="btn btn-ghost" href="#films">See my films</a></div></div>' +
+        '<div class="cr-actions"><a class="btn btn-amber" href="#creator-brief">Send a brief</a><a class="btn btn-ghost" href="#films">See my films</a></div><div class="cr-partner">' + partnerPill() + '</div></div>' +
         '<figure class="portrait" style="margin:0">' + portraitHtml + "</figure></div></section>" +
       '<section class="cr-sec"><div class="container"><div class="eyebrow">' + esc(C.coverEyebrow) + "</div><h2>" + esc(C.coverHeading) + '</h2><div class="services">' + cover + "</div></div></section>" +
       spec +
       '<section class="cr-sec"><div class="container cr-formats"><div><div class="eyebrow">' + esc(C.formatsEyebrow) + "</div><h2>" + esc(C.formatsHeading) + "</h2><ul class=\"cr-list\">" + C.formats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>" + rate + "</div></section>" +
       '<section class="cr-sec"><div class="container"><ol class="process">' + S.process.map(function (p, i) { return '<li><span class="mono">Step ' + (i + 1) + "</span><b>" + esc(p[0]) + "</b><p>" + esc(p[1]) + "</p></li>"; }).join("") + "</ol></div></section>" +
-      '<section class="cr-sec cr-brief" id="creator-brief"><div class="container contact-grid"><div class="contact-side"><div class="eyebrow">' + esc(C.briefEyebrow) + "</div><h2>" + esc(C.briefHeading) + "</h2><p>" + esc(C.briefText) + '</p><div class="direct"><span class="mono" style="color:var(--fg-3)">Or email</span><div class="direct-row"><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a></div></div></div>" +
+      '<section class="cr-sec cr-brief" id="creator-brief"><div class="container contact-grid"><div class="contact-side"><div class="eyebrow">' + esc(C.briefEyebrow) + "</div><h2>" + esc(C.briefHeading) + "</h2><p>" + esc(C.briefText) + '</p><div class="direct"><span class="mono" style="color:var(--fg-3)">Or email</span><div class="direct-row"><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a></div>" + (S.phone ? '<div class="direct-row"><a href="' + telHref + '">Call ' + esc(phoneShow) + "</a></div>" : "") + "</div></div>" +
         '<form class="form" id="briefForm" novalidate>' +
         '<div class="field"><label for="b-brand">Brand or company</label><input id="b-brand" class="input" name="brand" placeholder="Brand name" autocomplete="organization"></div>' +
         '<div class="field"><label for="b-project">Project</label><input id="b-project" class="input" name="project" placeholder="What should I make?"></div>' +
@@ -259,7 +267,7 @@
         '<div class="field"><label for="b-budget">Budget</label><div class="prefix"><span>' + esc(S.contact.currency) + '</span><input id="b-budget" class="input" inputmode="numeric" name="budget" placeholder="' + esc(S.contact.budgetPlaceholder) + '"></div></div>' +
         '<div class="field"><label for="b-timeline">Timeline <em>(optional)</em></label><input id="b-timeline" class="input" name="timeline" placeholder="e.g. Live by March"></div>' +
         '<div class="form-foot"><button class="btn btn-amber" type="submit" id="briefBtn">Send brief</button><span class="form-note" id="briefNote">' + esc(C.briefNote) + "</span></div></form></div></section>" +
-      '<footer class="cr-foot"><div class="container"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + '</span><nav aria-label="Creator footer"><a href="#top">Full portfolio</a><a href="' + esc(igUrl) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a></nav></div></footer>';
+      '<footer class="cr-foot"><div class="container"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + '</span><nav aria-label="Creator footer"><a href="#top">Full portfolio</a><a href="' + esc(igUrl) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.phone ? '<a href="' + telHref + '">Call</a>' : "") + '</nav></div></footer>';
     $("#briefForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target;
@@ -285,7 +293,10 @@
   function openWork(slug) {
     var it = bySlug(slug); if (!it) return;
     var media = $("#mMedia");
-    if (isFilm(it) && it.youtube) {
+    media.classList.toggle("is-reel", !!it.instagram);
+    if (it.instagram) {
+      media.innerHTML = '<iframe class="ig-embed" src="https://www.instagram.com/reel/' + esc(it.instagram) + '/embed" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no" title="' + esc(it.title) + '"></iframe>';
+    } else if (isFilm(it) && it.youtube) {
       media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
     } else if (it.images && it.images.length) {
       media.innerHTML = '<div class="gallery">' + it.images.map(function (src) { return '<img loading="lazy" alt="" src="' + esc(src) + '">'; }).join("") + "</div>";
@@ -300,6 +311,7 @@
     var ytIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>';
     var linkHtml = [];
     if (it.youtube) linkHtml.push('<a class="btn btn-ghost" href="https://www.youtube.com/watch?v=' + esc(it.youtube) + '" target="_blank" rel="noreferrer">' + ytIcon + " Watch on YouTube</a>");
+    if (it.instagram) linkHtml.push('<a class="btn btn-ghost" href="https://www.instagram.com/reel/' + esc(it.instagram) + '/" target="_blank" rel="noreferrer">Watch on Instagram</a>');
     (it.links || []).forEach(function (l) { linkHtml.push('<a class="btn btn-amber" href="' + esc(l.href) + '" target="_blank" rel="noreferrer">' + esc(l.label) + " ↗</a>"); });
     $("#mLinks").innerHTML = linkHtml.join("");
     $("#mCredits").innerHTML = (it.credits || []).map(function (c) { return "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>"; }).join("");

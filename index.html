@@ -52,7 +52,7 @@
     <div class="rails" id="rails"></div>
 
     <section class="brands" aria-labelledby="brands-title">
-      <div class="container brands-head"><h2 id="brands-title" class="mono" data-bind="brandsTitle"></h2></div>
+      <div class="container brands-head"><h2 id="brands-title" class="mono" data-bind="brandsTitle"></h2><span id="partnerBrand"></span></div>
       <div class="marquee"><div class="marquee-track" id="marquee"></div></div>
     </section>
 
@@ -93,6 +93,7 @@
             <span class="mono" style="color:var(--fg-3)">Or reach me directly</span>
             <div class="direct-row"><a id="emailLink" href="#"></a><button type="button" class="copy-btn" id="copyBtn">Copy</button></div>
             <div class="direct-row"><a id="igLink" href="#" target="_blank" rel="noreferrer"></a></div>
+            <div class="direct-row"><a id="phoneLink" href="#"></a></div>
           </div>
         </div>
         <form class="form" id="form" novalidate>
@@ -126,6 +127,7 @@
         <span class="logo" aria-hidden="true"></span>
         <div class="credit"><small>Directed, shot &amp; cut by</small><div data-bind="name"></div></div>
         <div class="credit"><small>Based in</small><div data-bind="city"></div></div>
+        <span id="partnerFoot"></span>
         <a href="#contact" class="credits-big">Start a project →</a>
       </div>
       <div class="credits-bottom">

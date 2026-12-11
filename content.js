@@ -8,7 +8,10 @@ window.SITE = {
   roles: "Filmmaker · Photographer · Designer",
   city: "Nairobi, Kenya",
   email: "davyneogambi@gmail.com",
-  instagram: "bizi4dave",              // without the @
+  instagram: "bizi4dave",
+  phone: "+254718076738",
+  phoneDisplay: "+254 718 076 738",
+  partner: { prefix: "Proudly working with", name: "SBN Media", handle: "@sbnmedia._", href: "https://www.instagram.com/sbnmedia._/", logo: "assets/brands/sbn-media.png" },              // without the @
   url: "https://yourname.vercel.app",
   description: "Davyne Ogambi is a Nairobi-based filmmaker, photographer and designer telling stories for music, tech, community and brands.",
 
@@ -48,7 +51,13 @@ window.SITE = {
           meta: "Wedding highlight · SBN Media",
           colors: ["#1b6ca8", "#06223a"], youtube: "y95NdfHw8LQ", image: "",
           story: "The highlight cut of Faith and Michael's wedding, for anyone who wants the day in a few minutes. Shot for SBN Media.",
-          credits: [["Filmed by", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
+          credits: [["Filmed by", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "cowboy-event", title: "Cowboy Event", sub: "Event reel", kind: "film",
+          logline: "A cowboy-themed night, shot and edited as a reel.",
+          meta: "Event reel · Instagram",
+          colors: ["#b5651d", "#2b1708"], instagram: "DbTiMMjTNoA", image: "",
+          story: "A cowboy-themed event, shot and edited by me as an Instagram reel.",
+          credits: [["Shot & edited", "Davyne Ogambi"]] }
       ]
     },
     {
@@ -72,6 +81,38 @@ window.SITE = {
           colors: ["#3a86ff", "#0b1a40"], youtube: "kjK4pInJOrs", image: "",
           story: "A farewell service celebrating the life of John Kioli Kalua, streamed live from Kitui. I led the live production team for SBN Media.",
           credits: [["Live production lead", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
+      ]
+    },
+    {
+      id: "reels", title: "Reels", sub: "Behind the scenes · Event recaps", portrait: true,
+      items: [
+        { slug: "kioli-bts", title: "Behind the Scenes · Live Stream Crew", sub: "BTS · John Kioli Kalua live stream", kind: "reel",
+          logline: "The crew behind the live stream.",
+          meta: "Behind the scenes · Instagram reel · SBN Media",
+          colors: ["#3a86ff", "#0b1a40"], instagram: "DePXXujMTjd",
+          story: "Behind the scenes with the crew I worked with on the live stream of John Kioli Kalua's farewell service. Shot and edited by Davyne Ogambi. The full live stream is on YouTube: use the button below.",
+          links: [{ label: "Watch the full live stream", href: "https://www.youtube.com/watch?v=kjK4pInJOrs" }],
+          credits: [["Shot & edited", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "kioli-bts-2", title: "More Behind the Scenes · Live Stream", sub: "BTS · John Kioli Kalua live stream", kind: "reel",
+          logline: "A second look behind the live stream.",
+          meta: "Behind the scenes · Instagram reel · SBN Media",
+          colors: ["#2563c9", "#081633"], instagram: "DeL2yf4t0f4",
+          story: "Another behind-the-scenes reel from the live stream of John Kioli Kalua's farewell service. Shot and edited by Davyne Ogambi. The full live stream is on YouTube: use the button below.",
+          links: [{ label: "Watch the full live stream", href: "https://www.youtube.com/watch?v=kjK4pInJOrs" }],
+          credits: [["Shot & edited", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "most-wanted-setup", title: "The Most Wanted · Event Setup", sub: "Setup · Kolacopia × Active Vibes KE", kind: "reel",
+          logline: "Setting up The Most Wanted.",
+          meta: "Event setup · Instagram reel · SBN Media",
+          colors: ["#c1272d", "#3a0a0c"], instagram: "Dckqb4vtVLK",
+          story: "The setup for The Most Wanted, the event by Kolacopia and Active Vibes KE. Shot and edited by Davyne Ogambi. The highlight film from the night is on YouTube: use the button below.",
+          links: [{ label: "Watch the highlight film", href: "https://www.youtube.com/watch?v=7686WRECkeU" }],
+          credits: [["Shot & edited", "Davyne Ogambi"], ["Produced under", "SBN Media"], ["Event by", "Kolacopia × Active Vibes KE"]] },
+        { slug: "cowboy-event-reel", title: "Cowboy Event", sub: "Event reel", kind: "reel",
+          logline: "A cowboy-themed night, shot and edited as a reel.",
+          meta: "Event reel · Instagram",
+          colors: ["#b5651d", "#2b1708"], instagram: "DbTiMMjTNoA",
+          story: "A cowboy-themed event, shot and edited by me as an Instagram reel.",
+          credits: [["Shot & edited", "Davyne Ogambi"]] }
       ]
     },
     {
