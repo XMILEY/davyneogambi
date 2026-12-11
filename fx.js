@@ -11,12 +11,21 @@
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
 
   /* ---------- 1. scroll reveal with stagger ---------- */
-  var SEL = ".rail-head, .section-head, .about-opener, .about-sign, .portrait, .chapter, .process li, .service, .cr-card, .cr-sec h2, .cr-hero h1, .contact-side, #form, .brands-head, .partner";
+  var SEL = ".rail-head, .section-head, .about-opener, .about-sign, .portrait, .chapter, .process li, .svc-wrap, .cr-card, .cr-sec h2, .cr-hero h1, .contact-side, #form, .brands-head, .partner";
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" }) : null;
 
+  function wrapTiles() {
+    $$(".service").forEach(function (t) {
+      if (t.parentNode.classList.contains("svc-wrap")) return;
+      var w = document.createElement("div"); w.className = "svc-wrap";
+      t.parentNode.insertBefore(w, t); w.appendChild(t); bindTile(w, t);
+    });
+  }
+
   function scan() {
+    wrapTiles();
     $$(SEL).forEach(function (el) {
       if (el.__fx) return; el.__fx = 1;
       if (!io) { el.classList.add("in"); return; }
@@ -62,37 +71,42 @@
   }
   if (bands.length) requestAnimationFrame(bandFrame);
 
-  /* ---------- 3. service tiles: tilt, flip, gradient that follows the mouse ---------- */
-  if (fine) {
-    var flipping = new WeakMap();
-    function flip(el, hot) {
-      if (!!el.__hot === hot) return; el.__hot = hot;
-      clearTimeout(flipping.get(el));
-      el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
-      flipping.set(el, setTimeout(function () { el.classList.toggle("hot", hot); }, 260));
-      setTimeout(function () { el.classList.remove("flip"); }, 640);
+  /* ---------- 3. service tiles: tilt, flip, gradient that follows the mouse ----------
+     Hover is tracked on a static wrapper, so the tile turning edge-on can never
+     make the browser think the mouse left (that caused the flicker loop). */
+  function bindTile(w, t) {
+    if (!fine) return;
+    var hover = false, hot = false, busy = false;
+    function settle() { if (hover !== hot) flip(); }
+    function flip() {
+      busy = true; var target = hover;
+      t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip");
+      setTimeout(function () { hot = target; t.classList.toggle("hot", hot); }, 270);
+      setTimeout(function () { t.classList.remove("flip"); busy = false; settle(); }, 560);
     }
-    document.addEventListener("pointerover", function (e) {
-      var el = e.target.closest && e.target.closest(".service");
-      if (el && !el.contains(e.relatedTarget)) flip(el, true);
+    w.addEventListener("pointerenter", function () { hover = true; if (!busy) settle(); });
+    w.addEventListener("pointerleave", function () {
+      hover = false; t.style.setProperty("--rx", "0deg"); t.style.setProperty("--ry", "0deg");
+      if (!busy) settle();
     });
-    document.addEventListener("pointerout", function (e) {
-      var el = e.target.closest && e.target.closest(".service");
-      if (el && !el.contains(e.relatedTarget)) { flip(el, false); el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); }
-    });
-    document.addEventListener("pointermove", function (e) {
-      var el = e.target.closest && e.target.closest(".service, .process li, .chapter, .cr-card");
-      if (!el) return;
-      var r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      el.style.setProperty("--mx", px * 100 + "%");
-      el.style.setProperty("--my", py * 100 + "%");
-      if (el.classList.contains("service")) {
-        el.style.setProperty("--ang", Math.round(100 + px * 120) + "");
-        if (!el.classList.contains("flip")) {
-          el.style.setProperty("--ry", ((px - 0.5) * 16).toFixed(2) + "deg");
-          el.style.setProperty("--rx", ((0.5 - py) * 12).toFixed(2) + "deg");
-        }
+    w.addEventListener("pointermove", function (e) {
+      var r = w.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      t.style.setProperty("--mx", px * 100 + "%");
+      t.style.setProperty("--my", py * 100 + "%");
+      t.style.setProperty("--ang", Math.round(100 + px * 120) + "");
+      if (!busy) {
+        t.style.setProperty("--ry", ((px - 0.5) * 10).toFixed(2) + "deg");
+        t.style.setProperty("--rx", ((0.5 - py) * 8).toFixed(2) + "deg");
       }
+    }, { passive: true });
+  }
+  if (fine) {
+    document.addEventListener("pointermove", function (e) {
+      var el = e.target.closest && e.target.closest(".process li, .chapter, .cr-card");
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) / r.width * 100 + "%");
+      el.style.setProperty("--my", (e.clientY - r.top) / r.height * 100 + "%");
     }, { passive: true });
   }
 
