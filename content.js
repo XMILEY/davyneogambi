@@ -173,10 +173,10 @@ window.SITE = {
     portrait: "assets/portrait.jpg",
     portraitAlt: "Portrait of Davyne Ogambi",
     chapters: [
-      { label: "Chapter 01 · Where I'm from", title: "Your origin story, one line.", text: "Two or three sentences about where you come from and what shaped how you see things." },
-      { label: "Chapter 02 · How I started", title: "The honest beginning.", text: "The first camera, the first project, the first thing you're a little embarrassed by and glad exists." },
-      { label: "Chapter 03 · A turning point", title: "The moment it became real.", text: "The first client, the first big break, the email that changed something." },
-      { label: "Chapter 04 · How I work", title: "A conversation first, not a meeting.", text: "What clients can expect: how you start, how you run a set, how you deliver." }
+      { label: "Chapter 01 · Where I'm from", title: "Memories, told like cinema.", text: "I'm a proud son of the Ogambi family, and I grew up in Kenya. What shaped the way I tell stories is a love for capturing joy: moments people can look back on, see themselves in and smile about. For me it has always been about making memories in a cinematic way." },
+      { label: "Chapter 02 · How I started", title: "My first camera was my mom's phone.", text: "I cared about quality over quantity, so whenever a group asked me for a photo, I took the best one I could. In 2023 I started at CITAM Karen, working out how to make people watching online feel the service as if it were a movie." },
+      { label: "Chapter 03 · A turning point", title: "Trusted with The Most Wanted.", text: "Under SBN Media, I was trusted to run production for The Most Wanted by Kolacopia: a full crew, several FX6 cameras and high-end gear, in front of more than 20,000 people and thousands more online. I had no experience at that scale and I was nervous, but I was confident I could deliver. That's when it became real." },
+      { label: "Chapter 04 · How I work", title: "A conversation first.", text: "Every project starts with a conversation about what you want to make and whether it's achievable. In film and media, I believe everything is possible, so we start with your idea and find the way to get there." }
     ]
   },
 
