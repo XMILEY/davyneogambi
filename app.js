@@ -241,7 +241,6 @@
       var inner = media + "<h3>" + esc(it.title) + "</h3><p>" + esc(it.text || "") + "</p>" + (it.href ? '<span class="cr-link">Watch ↗</span>' : "");
       return it.href ? '<a class="cr-spec-item" href="' + esc(it.href) + '" target="_blank" rel="noreferrer">' + inner + "</a>" : '<div class="cr-spec-item">' + inner + "</div>";
     }).join("") + "</div></div></section>" : "";
-    var opts = function (list) { return list.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join(""); };
     $("#creator").innerHTML =
       '<header class="cr-top"><div class="container"><a href="#top" class="cr-back"><span aria-hidden="true">←</span><span class="logo" aria-hidden="true"></span><span>Full portfolio</span></a><a href="#creator-brief" class="btn btn-amber nav-cta">Work with me</a></div></header>' +
       '<section class="cr-hero"><div class="container cr-hero-grid"><div><div class="eyebrow">' + esc(C.eyebrow) + "</div><h1>" + esc(C.heading) + "</h1><p class=\"cr-lead\">" + esc(C.text) + '</p><div class="cr-cards">' +
@@ -255,33 +254,19 @@
       spec +
       '<section class="cr-sec"><div class="container cr-formats"><div><div class="eyebrow">' + esc(C.formatsEyebrow) + "</div><h2>" + esc(C.formatsHeading) + "</h2><ul class=\"cr-list\">" + C.formats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>" + rate + "</div></section>" +
       '<section class="cr-sec"><div class="container"><ol class="process">' + S.process.map(function (p, i) { return '<li><span class="mono">Step ' + (i + 1) + "</span><b>" + esc(p[0]) + "</b><p>" + esc(p[1]) + "</p></li>"; }).join("") + "</ol></div></section>" +
-      '<section class="cr-sec cr-brief" id="creator-brief"><div class="container contact-grid"><div class="contact-side"><div class="eyebrow">' + esc(C.briefEyebrow) + "</div><h2>" + esc(C.briefHeading) + "</h2><p>" + esc(C.briefText) + '</p><div class="direct"><span class="mono" style="color:var(--fg-3)">Or email</span><div class="direct-row"><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a></div>" + (S.phone ? '<div class="direct-row"><a href="' + telHref + '">Call ' + esc(phoneShow) + "</a></div>" : "") + "</div></div>" +
-        '<form class="form" id="briefForm" novalidate>' +
-        '<div class="field"><label for="b-brand">Brand or company</label><input id="b-brand" class="input" name="brand" placeholder="Brand name" autocomplete="organization"></div>' +
-        '<div class="field"><label for="b-project">Project</label><input id="b-project" class="input" name="project" placeholder="What should I make?"></div>' +
-        '<div class="field"><label for="b-name">Your name</label><input id="b-name" class="input" name="name" required autocomplete="name" placeholder="Your name"></div>' +
-        '<div class="field"><label for="b-email">Email</label><input id="b-email" class="input" name="email" type="email" required autocomplete="email" placeholder="you@brand.com"></div>' +
-        '<div class="field"><label for="b-need">What do you need?</label><select id="b-need" class="input" name="need">' + opts(["Film", "Photography", "Brand design", "A mix of these", "Not sure yet"]) + "</select></div>" +
-        '<div class="field"><label for="b-count">How many pieces?</label><select id="b-count" class="input" name="count">' + opts(["One", "2 to 3", "4 to 6", "A series or ongoing"]) + "</select></div>" +
-        '<div class="field full"><label for="b-brief">The brief</label><textarea id="b-brief" name="message" class="input" required placeholder="What\'s the story, and where will it be seen?"></textarea></div>' +
-        '<div class="field"><label for="b-budget">Budget</label><div class="prefix"><span>' + esc(S.contact.currency) + '</span><input id="b-budget" class="input" inputmode="numeric" name="budget" placeholder="' + esc(S.contact.budgetPlaceholder) + '"></div></div>' +
-        '<div class="field"><label for="b-timeline">Timeline <em>(optional)</em></label><input id="b-timeline" class="input" name="timeline" placeholder="e.g. Live by March"></div>' +
-        '<div class="form-foot"><button class="btn btn-amber" type="submit" id="briefBtn">Send brief</button><span class="form-note" id="briefNote">' + esc(C.briefNote) + "</span></div></form></div></section>" +
+      '<section class="cr-brief" id="creator-brief"><div id="creatorFormSlot"></div></section>' +
       '<footer class="cr-foot"><div class="container"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + '</span><nav aria-label="Creator footer"><a href="#top">Full portfolio</a><a href="' + esc(igUrl) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.phone ? '<a href="' + telHref + '">Call</a>' : "") + '</nav></div></footer>';
-    $("#briefForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = e.target;
-      if (!f.checkValidity()) { f.reportValidity(); return; }
-      var d = new FormData(f);
-      var body = "Name: " + d.get("name") + "\nEmail: " + d.get("email") + "\nBrand: " + (d.get("brand") || "—") + "\nProject: " + (d.get("project") || "—") + "\nNeeds: " + d.get("need") + "\nPieces: " + d.get("count") + "\nBudget: " + S.contact.currency + " " + (d.get("budget") || "—") + "\nTimeline: " + (d.get("timeline") || "—") + "\n\n" + d.get("message");
-      deliver(f, $("#briefNote"), $("#briefBtn"), d, "Brief from " + d.get("name") + (d.get("brand") ? " (" + d.get("brand") + ")" : ""), body);
-    });
   }
 
   /* ---------- which page: portfolio or creator ---------- */
+  var contactEl = $("#contact"), contactHome = contactEl.parentNode, contactNext = contactEl.nextSibling;
   function setView() {
     var cr = !!C && /^#creator/.test(location.hash), was = document.body.classList.contains("view-creator");
     document.body.classList.toggle("view-creator", cr);
+    /* one shared form: it lives in the portfolio page and is shown inside the Work with me page while that is open */
+    var slot = $("#creatorFormSlot");
+    if (cr && slot) { if (contactEl.parentNode !== slot) slot.appendChild(contactEl); }
+    else if (contactEl.parentNode !== contactHome) contactHome.insertBefore(contactEl, contactNext);
     if (cr !== was) {
       var id = decodeURIComponent(location.hash.slice(1)), t = id && id !== "creator" && !/^work\//.test(id) ? document.getElementById(id) : null;
       if (t) t.scrollIntoView({ behavior: "instant" }); else window.scrollTo({ top: 0, behavior: "instant" });
