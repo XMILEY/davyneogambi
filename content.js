@@ -103,7 +103,7 @@ window.SITE = {
         { slug: "most-wanted-setup", title: "The Most Wanted · Event Setup", sub: "Setup · Kolacopia × Active Vibes KE", kind: "reel",
           logline: "Setting up The Most Wanted.",
           meta: "Event setup · Instagram reel · SBN Media",
-          colors: ["#c1272d", "#3a0a0c"], instagram: "Dckqb4vtVLK",
+          colors: ["#c1272d", "#3a0a0c"], instagram: "Dckqb4vtVLK", image: "assets/reels/most-wanted-setup.jpg",
           story: "The setup for The Most Wanted, the event by Kolacopia and Active Vibes KE. Shot and edited by Davyne Ogambi. The highlight film from the night is on YouTube: use the button below.",
           links: [{ label: "Watch the highlight film", href: "https://www.youtube.com/watch?v=7686WRECkeU" }],
           credits: [["Shot & edited", "Davyne Ogambi"], ["Produced under", "SBN Media"], ["Event by", "Kolacopia × Active Vibes KE"]] },
