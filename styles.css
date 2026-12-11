@@ -38,8 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav .container{display:flex;align-items:center;gap:28px;height:68px}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800}
-.logo{width:28px;height:28px;border-radius:8px;background:var(--amber);display:inline-block;position:relative}
-.logo::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--amber-ink)}
+.logo{width:50px;height:23px;display:inline-block;flex:none;background:currentColor;color:var(--fg);-webkit-mask:url(assets/logo-mark.png) center/contain no-repeat;mask:url(assets/logo-mark.png) center/contain no-repeat}
 .nav-links{display:flex;gap:22px}
 .nav-links a{text-decoration:none;font-size:.9rem;font-weight:600;color:var(--fg-2);transition:color .2s}
 .nav-links a:hover{color:var(--fg)}
@@ -179,8 +178,7 @@ textarea.input{min-height:130px;resize:vertical}
 /* footer */
 .credits{padding:90px 0 36px;text-align:center}
 .credits-roll{display:grid;justify-items:center;gap:26px;margin-bottom:70px}
-.credits-roll .logo{width:44px;height:44px;border-radius:12px}
-.credits-roll .logo::after{inset:11px}
+.credits-roll .logo{width:96px;height:45px}
 .credit small{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
 .credit div{font-size:1.3rem;font-weight:700;margin-top:4px}
 .credits-big{font-family:var(--display);font-size:clamp(2rem,6vw,4.4rem);color:var(--amber);text-decoration:none;transition:transform .25s;display:inline-block}
@@ -237,8 +235,7 @@ body.intro-open{overflow:hidden}
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;text-align:center;color:#f4f2ee;background:radial-gradient(120% 60% at 50% 115%,rgba(214,32,32,.55),rgba(214,32,32,0) 60%),#0a0a0a;transition:opacity .6s ease,transform .6s ease,filter .6s ease}
 .intro.out{opacity:0;transform:scale(1.03);filter:blur(8px);pointer-events:none}
 .intro-inner{display:grid;justify-items:center;gap:0;max-width:760px}
-.intro-logo{width:64px;height:64px;border-radius:18px;margin-bottom:26px}
-.intro-logo::after{inset:16px}
+.intro-logo{width:150px;height:70px;margin-bottom:26px;color:#f4f2ee}
 .intro-name{font-family:var(--display);font-size:clamp(3rem,11vw,7.2rem);line-height:.98;letter-spacing:-.01em}
 .intro-roles{margin:22px 0 0;font-family:var(--mono);font-size:clamp(.62rem,1.6vw,.8rem);letter-spacing:.2em;color:var(--amber)}
 .intro-line{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:400;line-height:1.35;color:#e9e6df}
@@ -268,8 +265,7 @@ body.view-creator .nav,body.view-creator main,body.view-creator .credits{display
 .cr-top{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .cr-top .container{display:flex;align-items:center;justify-content:space-between;height:68px}
 .cr-back{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:.92rem}
-.cr-back .logo{width:24px;height:24px;border-radius:7px}
-.cr-back .logo::after{inset:6px}
+.cr-back .logo{width:44px;height:21px}
 .cr-hero{padding:72px 0 40px;background:radial-gradient(70% 60% at 85% 0,rgba(214,32,32,.14),transparent 70%)}
 .cr-hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:64px;align-items:center}
 .cr-hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,5.2rem);line-height:1;margin:18px 0 22px}
