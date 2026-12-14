@@ -407,3 +407,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .modal-photo{margin:22px 0 4px;max-width:300px}
 .modal-photo img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:var(--shadow)}
 .modal-photo figcaption{margin-top:8px;font:.68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+
+.card-media{position:relative}
+.soon-badge{position:absolute;left:10px;top:10px;padding:5px 10px;border-radius:999px;background:var(--amber);color:var(--amber-ink);font:700 .62rem var(--mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.card:has(.soon-badge) .card-media img{filter:saturate(.85) brightness(.9)}

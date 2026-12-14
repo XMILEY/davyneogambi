@@ -27,6 +27,13 @@ window.SITE = {
     {
       id: "films", title: "Films", sub: "Events · Weddings · Highlights",
       items: [
+        { slug: "detty-december-film", title: "Detty December · The Film", sub: "Coming soon", kind: "film", soon: true,
+          logline: "The Detty December film. Coming soon.",
+          meta: "Coming soon · Detty December · SBN Media",
+          colors: ["#ff6b4a", "#2a0d0d"], image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
+          story: "The Detty December film is coming soon. While you wait, the photographs from the event are already live in Stills.",
+          links: [{ label: "See the photos meanwhile", href: "https://galleries.vidflow.co/f9v8zbpb" }],
+          credits: [["Status", "Coming soon"], ["Worked with", "Total Stewards"]] },
         { slug: "terms-of-the-king", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 CITAM Karen", kind: "film",
           logline: "A Christmas Cantata presented by CITAM Karen.",
           meta: "Christmas Cantata \u00b7 Live stream \u00b7 CITAM Karen \u00b7 SBN Media",
@@ -134,6 +141,14 @@ window.SITE = {
     {
       id: "stills", title: "Stills", sub: "Events · Music · Candid moments",
       items: [
+        { slug: "detty-december-photos", title: "Detty December", sub: "Event photography · Total Stewards", kind: "stills",
+          logline: "The photographs from Detty December.",
+          meta: "Event photography · Detty December · SBN Media",
+          colors: ["#ff6b4a", "#2a0d0d"], images: [],
+          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
+          story: "Detty December, in frames. Every photograph in this gallery is mine, shot with a lot of passion and a love for catching moments exactly the way they feel. We worked with Total Stewards on this one, and it was a good one. Browse the full set below.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/f9v8zbpb" }, { label: "Total Stewards on Instagram", href: "https://www.instagram.com/totalstewardservices/" }],
+          credits: [["Photography", "Davyne Ogambi"], ["Worked with", "Total Stewards"]] },
         { slug: "aflewo-2026-photos", title: "AFLEWO 2026", sub: "Event photography · 2026", kind: "stills",
           logline: "The photographs from AFLEWO 2026.",
           meta: "Event photography · 2026 · SBN Media",
@@ -141,7 +156,15 @@ window.SITE = {
           image: "https://meta.vidflow.co/studio/exznum42/deliverable/o56z0a74/media/y8nujvqe/AFLEWO59.jpg?width=480&height=480&optimize=image",
           story: "The photographs I took at Aflewo 2026 for SBN Media. The full set is in an online gallery. Use the button below to browse every photo.",
           links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
-          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] }
+          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "terms-of-the-king-photos", title: "Terms of the King · Photos", sub: "Christmas Cantata · Coming soon", kind: "stills", soon: true,
+          logline: "The photographs from the Christmas Cantata. Coming soon.",
+          meta: "Coming soon · Christmas Cantata · CITAM Karen · SBN Media",
+          colors: ["#c8961e", "#2a0d0d"], images: [],
+          image: "https://i.ytimg.com/vi/i4F08PXgDlM/maxresdefault.jpg",
+          story: "The photographs from Terms of the King, the Christmas Cantata presented by CITAM Karen, are coming soon.",
+          links: [{ label: "Watch the cantata", href: "https://www.youtube.com/watch?v=i4F08PXgDlM" }],
+          credits: [["Status", "Coming soon"], ["Presented by", "CITAM Karen"], ["Produced by", "SBN Media"]] }
       ]
     }
   ],

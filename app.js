@@ -117,7 +117,7 @@
       '<div class="rail-head"><h2 id="' + r.id + '-title">' + esc(r.title) + "</h2><p>" + esc(r.sub) + "</p>" +
       '<div class="arrows"><button class="icon-btn" data-dir="-1" aria-label="Scroll ' + esc(r.title) + ' left" type="button">' + chev(-1) + '</button><button class="icon-btn" data-dir="1" aria-label="Scroll ' + esc(r.title) + ' right" type="button">' + chev(1) + "</button></div></div>" +
       '<div class="rail-track">' + r.items.map(function (it) {
-        return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + (r.portrait ? art(it, 450, 800) : art(it, 800, 450)) + '"></div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">' + esc(it.sub) + "</span></div></a>";
+        return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + (r.portrait ? art(it, 450, 800) : art(it, 800, 450)) + '">' + (it.soon ? '<span class="soon-badge">Coming soon</span>' : "") + '</div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">' + esc(it.sub) + "</span></div></a>";
       }).join("") + "</div></div></section>";
   }).join("");
   document.querySelectorAll(".rail").forEach(function (rail) {
