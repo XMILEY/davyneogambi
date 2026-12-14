@@ -284,7 +284,7 @@
     } else if (isFilm(it) && it.youtube) {
       media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
     } else if (it.images && it.images.length) {
-      media.innerHTML = '<div class="gallery">' + it.images.map(function (src) { return '<img loading="lazy" alt="" src="' + esc(src) + '">'; }).join("") + "</div>";
+      media.innerHTML = '<div class="gallery">' + it.images.map(function (g) { if (typeof g === "string") g = { src: g }; return '<figure class="g-item"><img loading="lazy" alt="' + esc(g.name || "") + '" src="' + esc(g.src) + '">' + (g.name ? '<figcaption><b>' + esc(g.name) + "</b>" + (g.bio ? "<span>" + esc(g.bio) + "</span>" : "") + "</figcaption>" : "") + "</figure>"; }).join("") + "</div>";
     } else {
       media.innerHTML = '<img class="m-art" alt="" src="' + art(it) + '">';
     }
