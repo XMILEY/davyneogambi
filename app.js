@@ -129,7 +129,7 @@
 
   /* ---------- brands marquee ---------- */
   var brandHtml = S.brands.map(function (b) {
-    var inner = b.logo ? '<img alt="' + esc(b.name) + '" class="mono-logo"' + (b.height ? ' style="height:' + (+b.height) + 'px"' : "") + ' src="' + esc(b.logo) + '">' : '<span class="brand-text">' + esc(b.name) + "</span>";
+    var inner = b.logo ? '<img alt="' + esc(b.name) + '" class="' + (b.color ? "color-logo" : "mono-logo") + '"' + (b.height ? ' style="height:' + (+b.height) + 'px"' : "") + ' src="' + esc(b.logo) + '">' : '<span class="brand-text">' + esc(b.name) + "</span>";
     var tip = esc(b.name + (b.note ? " · " + b.note : ""));
     return b.href ? '<a class="brand" href="' + esc(b.href) + '" target="_blank" rel="noreferrer" title="' + tip + '">' + inner + "</a>" : '<span class="brand" title="' + tip + '">' + inner + "</span>";
   }).join('<span class="dot" aria-hidden="true"></span>');
