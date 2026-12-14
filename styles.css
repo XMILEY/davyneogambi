@@ -395,3 +395,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 @media (max-width:800px){.band-track{font-size:clamp(2.8rem,15vw,5rem)}}
 @media (prefers-reduced-motion:reduce){.fx-ring{display:none}}
+
+.modal-story{white-space:pre-line}
+.cast{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.cast summary{cursor:pointer;font:700 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.cast h4{margin:18px 0 6px;font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.cast ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px;color:var(--fg-2);font-size:.9rem}
+.cast li{break-inside:avoid;padding:2px 0}
+@media (max-width:600px){.cast ul{columns:1}}

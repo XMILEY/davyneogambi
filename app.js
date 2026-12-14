@@ -299,6 +299,7 @@
     if (it.instagram) linkHtml.push('<a class="btn btn-ghost" href="https://www.instagram.com/reel/' + esc(it.instagram) + '/" target="_blank" rel="noreferrer">Watch on Instagram</a>');
     (it.links || []).forEach(function (l) { linkHtml.push('<a class="btn btn-amber" href="' + esc(l.href) + '" target="_blank" rel="noreferrer">' + esc(l.label) + " ↗</a>"); });
     $("#mLinks").innerHTML = linkHtml.join("");
+    $("#mCast").innerHTML = (it.cast || []).length ? '<details class="cast"><summary>Full cast</summary>' + it.cast.map(function (g) { return "<h4>" + esc(g[0]) + "</h4><ul>" + g[1].map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }).join("") + "</details>" : "";
     $("#mCredits").innerHTML = (it.credits || []).map(function (c) { return "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>"; }).join("");
     if (!modal.open) { modal.showModal(); document.body.classList.add("lock"); }
     modal.scrollTop = 0;
