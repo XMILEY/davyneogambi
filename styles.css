@@ -403,3 +403,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .cast ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px;color:var(--fg-2);font-size:.9rem}
 .cast li{break-inside:avoid;padding:2px 0}
 @media (max-width:600px){.cast ul{columns:1}}
+
+.modal-photo{margin:22px 0 4px;max-width:300px}
+.modal-photo img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:var(--shadow)}
+.modal-photo figcaption{margin-top:8px;font:.68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
