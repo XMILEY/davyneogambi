@@ -70,7 +70,7 @@
   var playIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>';
   var imgIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
   var feats = S.featured.map(bySlug).filter(Boolean);
-  var HERO_MS = 11000, hIdx = 0, hTimer = null, hPaused = false;
+  var HERO_MS = 3500, hIdx = 0, hTimer = null, hPaused = false;
   var hero = $("#hero");
   hero.style.setProperty("--hero-ms", HERO_MS + "ms");
   hero.innerHTML =
