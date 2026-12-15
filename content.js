@@ -31,7 +31,7 @@ window.SITE = {
           logline: "The Detty December film. Coming soon.",
           meta: "Coming soon · Detty December · SBN Media",
           colors: ["#ff6b4a", "#2a0d0d"], image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
-          story: "The Detty December film is coming soon. While you wait, the photographs from the event are already live in Stills.",
+          story: "The Detty December film is coming soon. While you wait, the photographs from the event are already live in Gallery.",
           links: [{ label: "See the photos meanwhile", href: "https://galleries.vidflow.co/f9v8zbpb" }],
           credits: [["Status", "Coming soon"], ["Partners", "Total Stewards, SBN Media"]] },
         { slug: "terms-of-the-king", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 CITAM Karen", kind: "film",
@@ -139,7 +139,7 @@ window.SITE = {
       ]
     },
     {
-      id: "stills", title: "Stills", sub: "Events · Music · Candid moments",
+      id: "stills", title: "Gallery", sub: "Events · Music · Candid moments",
       items: [
         { slug: "detty-december-photos", title: "Detty December", sub: "Event photography · Total Stewards", kind: "stills",
           logline: "The photographs from Detty December.",

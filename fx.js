@@ -52,7 +52,7 @@
   if (about && about.parentNode) {
     var band = document.createElement("section");
     band.className = "band"; band.setAttribute("aria-hidden", "true");
-    band.appendChild(makeBand(["Films", "Live production", "Reels", "Stills"], false));
+    band.appendChild(makeBand(["Films", "Live production", "Reels", "Gallery"], false));
     band.appendChild(makeBand(["Shot", "Directed", "Edited", "Delivered"], true));
     about.parentNode.insertBefore(band, about);
     bands = $$(".band-row", band);
