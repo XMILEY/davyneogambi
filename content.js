@@ -76,6 +76,36 @@ window.SITE = {
       ]
     },
     {
+      id: "stills", title: "Gallery", sub: "Events · Music · Candid moments",
+      items: [
+        { slug: "detty-december-photos", title: "Detty December", sub: "Event photography · Total Stewards", kind: "stills",
+          logline: "The photographs from Detty December.",
+          meta: "Event photography · Detty December · SBN Media",
+          colors: ["#ff6b4a", "#2a0d0d"],
+          images: [{ src: "assets/detty-uncle-waffles.jpg", name: "Uncle Waffles", bio: "Swazi-born, South Africa-based DJ and producer Lungelihle Zwane is one of amapiano's biggest names. Billboard has called her the \u201cprincess of amapiano\u201d, and she is famous for her dancing as much as her sets." }, {"src": "assets/detty-uncle-waffles-2.jpg", "name": "Uncle Waffles · On the decks"}, {"src": "assets/detty-uncle-waffles-3.jpg", "name": "Uncle Waffles"}, {"src": "assets/detty-uncle-waffles-4.jpg", "name": "Uncle Waffles · The dancers"}, {"src": "assets/detty-uncle-waffles-5.jpg", "name": "Uncle Waffles · Full set"}, {"src": "assets/detty-wizkid-1.jpg", "name": "Wizkid", "bio": "Grammy-winning Nigerian singer and songwriter Ayodeji Balogun, known as Wizkid or Starboy, is a leading voice in Afrobeats. Born in Lagos, he started recording at the age of 11."}, {"src": "assets/detty-wizkid-2.jpg", "name": "Wizkid"}, {"src": "assets/detty-wizkid-3.jpg", "name": "Wizkid · Starboy"}, {"src": "assets/detty-wizkid-4.jpg", "name": "Wizkid · The full stage"}, {"src": "assets/detty-wizkid-5.jpg", "name": "The dancers · Wizkid's set"}, {"src": "assets/detty-azeezah-1.jpg", "name": "Azeezah Walyse", "bio": "Kenyan MC, broadcaster and event host, born Aziza Wanjiru Hashim and raised in Nairobi. Pulse Uganda counts her among East Africa's most recognisable media personalities, working across radio, television and big live events."}, {"src": "assets/detty-azeezah-2.jpg", "name": "Azeezah Walyse"}, {"src": "assets/detty-azeezah-3.jpg", "name": "Azeezah Walyse"}, {"src": "assets/detty-azeezah-4.jpg", "name": "Azeezah Walyse · On stage"}, {"src": "assets/detty-leemckrazy-1.jpg", "name": "Lee McKrazy", "bio": "South African amapiano vocalist and songwriter Linda Mnisi, known as Lee McKrazy, comes from Diepkloof, Soweto. He began his music career in 2015 and has worked with DJ Maphorisa, Sjava and Sir Trill."}, {"src": "assets/detty-leemckrazy-2.jpg", "name": "Lee McKrazy"}, {"src": "assets/detty-leemckrazy-3.jpg", "name": "Lee McKrazy"}, {"src": "assets/detty-leemckrazy-4.jpg", "name": "Lee McKrazy"} ],
+          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
+          story: "Detty December, in frames. Every photograph in this gallery is mine, shot with a lot of passion and a love for catching moments exactly the way they feel. We worked with Total Stewards on this one, and it was a good one. Browse the full set below.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/f9v8zbpb" }, { label: "Total Stewards on Instagram", href: "https://www.instagram.com/totalstewardservices/" }],
+          credits: [["Photography", "Davyne Ogambi"], ["Partners", "Total Stewards, SBN Media"]] },
+        { slug: "aflewo-2026-photos", title: "AFLEWO 2026", sub: "Event photography · 2026", kind: "stills",
+          logline: "The photographs from AFLEWO 2026.",
+          meta: "Event photography · 2026 · SBN Media",
+          colors: ["#7b2cbf", "#240046"], images: [],
+          image: "https://meta.vidflow.co/studio/exznum42/deliverable/o56z0a74/media/y8nujvqe/AFLEWO59.jpg?width=480&height=480&optimize=image",
+          story: "The photographs I took at Aflewo 2026 for SBN Media. The full set is in an online gallery. Use the button below to browse every photo.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
+          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
+        { slug: "terms-of-the-king-photos", title: "Terms of the King · Photos", sub: "Christmas Cantata · Photography by Emmanuel Chasia", kind: "stills",
+          logline: "The photographs from the Christmas Cantata.",
+          meta: "Event photography · Christmas Cantata · CITAM Karen · SBN Media",
+          colors: ["#c8961e", "#2a0d0d"], images: [],
+          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/xp889wu4/media/k8y6i5ql/SBNMedia121.jpg?width=480&height=480&optimize=image",
+          story: "The photographs from Terms of the King, the Christmas Cantata presented by CITAM Karen, proudly taken by Emmanuel Chasia.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/xp889wu4" }, { label: "Emmanuel Chasia on Instagram", href: "https://www.instagram.com/man_u.e.l/" }, { label: "Watch the cantata", href: "https://www.youtube.com/watch?v=i4F08PXgDlM" }],
+          credits: [["Photography", "Emmanuel Chasia"], ["Presented by", "CITAM Karen"], ["Produced by", "SBN Media"]] }
+      ]
+    },
+    {
       id: "live", title: "Live production", sub: "Live performances · Live streams",
       items: [
         { slug: "terms-of-the-king-live", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 Live stream \u00b7 CITAM Karen", kind: "film",
@@ -138,36 +168,6 @@ window.SITE = {
           credits: [["Shot & edited", "Davyne Ogambi"]] }
       ]
     },
-    {
-      id: "stills", title: "Gallery", sub: "Events · Music · Candid moments",
-      items: [
-        { slug: "detty-december-photos", title: "Detty December", sub: "Event photography · Total Stewards", kind: "stills",
-          logline: "The photographs from Detty December.",
-          meta: "Event photography · Detty December · SBN Media",
-          colors: ["#ff6b4a", "#2a0d0d"],
-          images: [{ src: "assets/detty-uncle-waffles.jpg", name: "Uncle Waffles", bio: "Swazi-born, South Africa-based DJ and producer Lungelihle Zwane is one of amapiano's biggest names. Billboard has called her the \u201cprincess of amapiano\u201d, and she is famous for her dancing as much as her sets." }, {"src": "assets/detty-uncle-waffles-2.jpg", "name": "Uncle Waffles · On the decks"}, {"src": "assets/detty-uncle-waffles-3.jpg", "name": "Uncle Waffles"}, {"src": "assets/detty-uncle-waffles-4.jpg", "name": "Uncle Waffles · The dancers"}, {"src": "assets/detty-uncle-waffles-5.jpg", "name": "Uncle Waffles · Full set"}, {"src": "assets/detty-wizkid-1.jpg", "name": "Wizkid", "bio": "Grammy-winning Nigerian singer and songwriter Ayodeji Balogun, known as Wizkid or Starboy, is a leading voice in Afrobeats. Born in Lagos, he started recording at the age of 11."}, {"src": "assets/detty-wizkid-2.jpg", "name": "Wizkid"}, {"src": "assets/detty-wizkid-3.jpg", "name": "Wizkid · Starboy"}, {"src": "assets/detty-wizkid-4.jpg", "name": "Wizkid · The full stage"}, {"src": "assets/detty-wizkid-5.jpg", "name": "The dancers · Wizkid's set"}, {"src": "assets/detty-azeezah-1.jpg", "name": "Azeezah Walyse", "bio": "Kenyan MC, broadcaster and event host, born Aziza Wanjiru Hashim and raised in Nairobi. Pulse Uganda counts her among East Africa's most recognisable media personalities, working across radio, television and big live events."}, {"src": "assets/detty-azeezah-2.jpg", "name": "Azeezah Walyse"}, {"src": "assets/detty-azeezah-3.jpg", "name": "Azeezah Walyse"}, {"src": "assets/detty-azeezah-4.jpg", "name": "Azeezah Walyse · On stage"}, {"src": "assets/detty-leemckrazy-1.jpg", "name": "Lee McKrazy", "bio": "South African amapiano vocalist and songwriter Linda Mnisi, known as Lee McKrazy, comes from Diepkloof, Soweto. He began his music career in 2015 and has worked with DJ Maphorisa, Sjava and Sir Trill."}, {"src": "assets/detty-leemckrazy-2.jpg", "name": "Lee McKrazy"}, {"src": "assets/detty-leemckrazy-3.jpg", "name": "Lee McKrazy"}, {"src": "assets/detty-leemckrazy-4.jpg", "name": "Lee McKrazy"} ],
-          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
-          story: "Detty December, in frames. Every photograph in this gallery is mine, shot with a lot of passion and a love for catching moments exactly the way they feel. We worked with Total Stewards on this one, and it was a good one. Browse the full set below.",
-          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/f9v8zbpb" }, { label: "Total Stewards on Instagram", href: "https://www.instagram.com/totalstewardservices/" }],
-          credits: [["Photography", "Davyne Ogambi"], ["Partners", "Total Stewards, SBN Media"]] },
-        { slug: "aflewo-2026-photos", title: "AFLEWO 2026", sub: "Event photography · 2026", kind: "stills",
-          logline: "The photographs from AFLEWO 2026.",
-          meta: "Event photography · 2026 · SBN Media",
-          colors: ["#7b2cbf", "#240046"], images: [],
-          image: "https://meta.vidflow.co/studio/exznum42/deliverable/o56z0a74/media/y8nujvqe/AFLEWO59.jpg?width=480&height=480&optimize=image",
-          story: "The photographs I took at Aflewo 2026 for SBN Media. The full set is in an online gallery. Use the button below to browse every photo.",
-          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/o56z0a74" }],
-          credits: [["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"]] },
-        { slug: "terms-of-the-king-photos", title: "Terms of the King · Photos", sub: "Christmas Cantata · Photography by Emmanuel Chasia", kind: "stills",
-          logline: "The photographs from the Christmas Cantata.",
-          meta: "Event photography · Christmas Cantata · CITAM Karen · SBN Media",
-          colors: ["#c8961e", "#2a0d0d"], images: [],
-          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/xp889wu4/media/k8y6i5ql/SBNMedia121.jpg?width=480&height=480&optimize=image",
-          story: "The photographs from Terms of the King, the Christmas Cantata presented by CITAM Karen, proudly taken by Emmanuel Chasia.",
-          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/xp889wu4" }, { label: "Emmanuel Chasia on Instagram", href: "https://www.instagram.com/man_u.e.l/" }, { label: "Watch the cantata", href: "https://www.youtube.com/watch?v=i4F08PXgDlM" }],
-          credits: [["Photography", "Emmanuel Chasia"], ["Presented by", "CITAM Karen"], ["Produced by", "SBN Media"]] }
-      ]
-    }
   ],
 
   // Opening splash shown once per visit (visitors can skip it). Set enabled:false to turn it off.
