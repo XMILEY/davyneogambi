@@ -442,3 +442,14 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 @keyframes fxspin{to{transform:rotate(360deg)}}
 @keyframes fxpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){.fx-play{display:none!important}}
+
+/* touch: auto sweep + finger light-up */
+@property --sx{syntax:"<percentage>";inherits:false;initial-value:-25%}
+@keyframes fxsweep{0%{--sx:-25%}100%{--sx:125%}}
+@keyframes fxbob{0%{--sy:30%}100%{--sy:70%}}
+@property --sy{syntax:"<percentage>";inherits:false;initial-value:50%}
+.card-media.fx-auto:not(.fx-lit),.hero-poster.fx-auto:not(.fx-lit){--tx:var(--sx);--ty:var(--sy);animation:fxsweep 3.2s ease-in-out infinite alternate,fxbob 2.1s ease-in-out infinite alternate}
+.card-media.fx-auto::after,.hero-poster.fx-auto::after{opacity:1}
+.card-media.fx-auto img{transform:scale(1.04)}
+.card-media.fx-lit img{transition-duration:.35s}
+@media (prefers-reduced-motion:reduce){.card-media.fx-auto,.hero-poster.fx-auto{animation:none!important}}

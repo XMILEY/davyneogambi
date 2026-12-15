@@ -24,8 +24,19 @@
     });
   }
 
+  /* touch: thumbnails that are well inside the screen get a slow orange hexagon sweep, so the effect shows without a mouse */
+  var aio = (!fine && "IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle("fx-auto", e.isIntersecting); });
+  }, { threshold: 0.6 }) : null;
+  function bindAuto(el) { if (!aio || el.__auto) return; el.__auto = 1; aio.observe(el); }
+  if (!fine && "MutationObserver" in window) {
+    var mt = 0;
+    new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(scan, 200); }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function scan() {
     wrapTiles();
+    if (!fine) $$(".card-media, .hero-poster").forEach(bindAuto);
     $$(SEL).forEach(function (el) {
       if (el.__fx) return; el.__fx = 1;
       if (!io) { el.classList.add("in"); return; }
@@ -137,11 +148,11 @@
   }
 
   /* ---------- 5. cursor halftone: orange hexagons around the pointer, dense solid centre fading to dots ---------- */
-  if (fine) {
+  {
     var cv = document.createElement("canvas");
     cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var g = cv.getContext("2d"), S = 9 /* hex size */, R = 70 /* radius in CSS px; raise for a bigger burst */;
+    var g = cv.getContext("2d"), S = 9 /* hex size */, R = fine ? 70 : 56 /* radius in CSS px; raise for a bigger burst */;
     var COL = "255,122,0", W = 1, H = 1, dpr = 1;
     var overMedia = false;
     var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
@@ -164,6 +175,28 @@
       kick();
     }, { passive: true });
     document.addEventListener("pointerleave", function () { want = 0; });
+    /* touch screens: the burst follows your finger (even while scrolling) and fades when you lift it */
+    if (!fine) {
+      var litT = null;
+      var tmove = function (e, snap) {
+        var t = e.touches[0]; if (!t) return;
+        tx = t.clientX; ty = t.clientY;
+        var el = document.elementFromPoint(tx, ty), m = el && el.closest ? el.closest(".card-media, .hero-poster") : null;
+        overMedia = !!m; want = (m || document.querySelector("dialog[open]")) ? 0 : 1;
+        if (m) {
+          var r = m.getBoundingClientRect();
+          m.style.setProperty("--tx", (tx - r.left) + "px"); m.style.setProperty("--ty", (ty - r.top) + "px");
+          if (litT !== m) { if (litT) litT.classList.remove("fx-lit"); litT = m; m.classList.add("fx-lit"); }
+        } else if (litT) { litT.classList.remove("fx-lit"); litT = null; }
+        if (snap || first) { hx = tx; hy = ty; first = false; }
+        kick();
+      };
+      document.addEventListener("touchstart", function (e) { tmove(e, true); }, { passive: true });
+      document.addEventListener("touchmove", function (e) { tmove(e, false); }, { passive: true });
+      var tend = function () { want = 0; first = true; if (litT) { litT.classList.remove("fx-lit"); litT = null; } };
+      document.addEventListener("touchend", tend, { passive: true });
+      document.addEventListener("touchcancel", tend, { passive: true });
+    }
     function hf() {
       hx += (tx - hx) * 0.6; hy += (ty - hy) * 0.6;
       a += (want - a) * 0.25;
