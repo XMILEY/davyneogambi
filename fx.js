@@ -143,6 +143,7 @@
     document.body.appendChild(cv);
     var g = cv.getContext("2d"), S = 9 /* hex size */, R = 85 /* radius in CSS px (~2.2cm); raise for a bigger burst */;
     var COL = "255,122,0", W = 1, H = 1, dpr = 1;
+    var overMedia = false;
     var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
@@ -157,7 +158,8 @@
     }
     function kick() { if (!running) { running = true; requestAnimationFrame(hf); } }
     document.addEventListener("pointermove", function (e) {
-      tx = e.clientX; ty = e.clientY; want = 1;
+      overMedia = !!(e.target.closest && e.target.closest(".card-media, .hero-poster"));
+      tx = e.clientX; ty = e.clientY; want = (overMedia || document.querySelector("dialog[open]")) ? 0 : 1;
       if (first) { hx = tx; hy = ty; first = false; }
       kick();
     }, { passive: true });
@@ -192,5 +194,35 @@
       }
       if (a > 0.01 || want) requestAnimationFrame(hf); else running = false;
     }
+  }
+
+  /* ---------- 6. thumbnails: the hex halftone collapses into a spinning PLAY hexagon, and the poster lights up in hexagons under the pointer ---------- */
+  if (fine) {
+    var pl = document.createElement("div");
+    pl.className = "fx-play"; pl.setAttribute("aria-hidden", "true");
+    pl.innerHTML = '<div class="pl"><svg class="ring" viewBox="0 0 132 132"><defs><path id="fxc" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><text><textPath href="#fxc">PLAY \u2022 PLAY \u2022 PLAY \u2022 PLAY \u2022 PLAY \u2022 PLAY \u2022</textPath></text></svg><span class="hexb"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>';
+    document.body.appendChild(pl);
+    var qx = -200, qy = -200, ux = -200, uy = -200, qOn = false, qRun = false, lit = null;
+    function qf() {
+      qx += (ux - qx) * 0.28; qy += (uy - qy) * 0.28;
+      pl.style.transform = "translate3d(" + qx.toFixed(1) + "px," + qy.toFixed(1) + "px,0)";
+      if (qOn || Math.abs(ux - qx) > 0.3 || Math.abs(uy - qy) > 0.3) requestAnimationFrame(qf); else qRun = false;
+    }
+    document.addEventListener("pointermove", function (e) {
+      var m = e.target.closest && e.target.closest(".card-media, .hero-poster");
+      var open = !!document.querySelector("dialog[open]");
+      ux = e.clientX; uy = e.clientY;
+      if (m && !open) {
+        var r = m.getBoundingClientRect();
+        m.style.setProperty("--tx", (e.clientX - r.left) + "px"); m.style.setProperty("--ty", (e.clientY - r.top) + "px");
+        if (lit !== m) { if (lit) lit.classList.remove("fx-lit"); lit = m; m.classList.add("fx-lit"); }
+        if (!qOn) { qOn = true; qx = ux; qy = uy; pl.classList.add("on"); }
+        if (!qRun) { qRun = true; requestAnimationFrame(qf); }
+      } else {
+        if (lit) { lit.classList.remove("fx-lit"); lit = null; }
+        if (qOn) { qOn = false; pl.classList.remove("on"); }
+      }
+    }, { passive: true });
+    document.addEventListener("pointerleave", function () { if (lit) { lit.classList.remove("fx-lit"); lit = null; } qOn = false; pl.classList.remove("on"); });
   }
 })();
