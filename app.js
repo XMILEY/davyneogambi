@@ -273,6 +273,46 @@
     }
   }
 
+
+  /* ---------- gallery slideshow: photos change on their own, with arrows, dots and a progress bar ---------- */
+  var SLIDE_MS = 4200;
+  function buildSlides(media, images) {
+    var list = images.map(function (g) { return typeof g === "string" ? { src: g } : g; }), n = list.length;
+    media.innerHTML = '<div class="slides" tabindex="0" aria-roledescription="carousel">' +
+      list.map(function (g, k) {
+        return '<figure class="g-item' + (k === 0 ? " on" : "") + '"><img ' + (k < 2 ? "" : 'loading="lazy" ') + 'alt="' + esc(g.name || "") + '" src="' + esc(g.src) + '">' +
+          (g.name ? '<figcaption><b>' + esc(g.name) + "</b>" + (g.bio ? "<span>" + esc(g.bio) + "</span>" : "") + "</figcaption>" : "") + "</figure>";
+      }).join("") +
+      (n > 1 ? '<button class="s-nav prev" type="button" aria-label="Previous photo">\u2039</button><button class="s-nav next" type="button" aria-label="Next photo">\u203a</button>' +
+        '<div class="s-count mono"></div><div class="s-dots">' + list.map(function (g, k) { return '<button type="button" aria-label="Photo ' + (k + 1) + '"></button>'; }).join("") + '</div><div class="s-bar"><i></i></div>' : "") +
+      "</div>";
+    if (n < 2) return;
+    var root = media.firstChild, figs = Array.prototype.slice.call(root.querySelectorAll(".g-item")),
+        dots = Array.prototype.slice.call(root.querySelectorAll(".s-dots button")), count = root.querySelector(".s-count"), bar = root.querySelector(".s-bar i"),
+        i = 0, t = 0, paused = false, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function go(k) {
+      i = (k + n) % n;
+      figs.forEach(function (f, x) { f.classList.toggle("on", x === i); });
+      dots.forEach(function (d, x) { d.classList.toggle("on", x === i); });
+      count.textContent = (i + 1) + " / " + n;
+      var nx = figs[(i + 1) % n].querySelector("img"); if (nx) nx.loading = "eager";
+      bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = still || paused ? "none" : "sbar " + SLIDE_MS + "ms linear forwards";
+      clearTimeout(t);
+      if (!paused && !still) t = setTimeout(tick, SLIDE_MS);
+    }
+    function tick() { if (!root.isConnected || !root.offsetParent) return; go(i + 1); }
+    root.querySelector(".prev").addEventListener("click", function () { go(i - 1); });
+    root.querySelector(".next").addEventListener("click", function () { go(i + 1); });
+    dots.forEach(function (d, x) { d.addEventListener("click", function () { go(x); }); });
+    root.addEventListener("mouseenter", function () { paused = true; clearTimeout(t); bar.style.animation = "none"; });
+    root.addEventListener("mouseleave", function () { paused = false; go(i); });
+    root.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") go(i + 1); else if (e.key === "ArrowLeft") go(i - 1); });
+    var sx = 0;
+    root.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener("touchend", function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) go(i + (d < 0 ? 1 : -1)); }, { passive: true });
+    go(0);
+  }
+
   /* ---------- project modal (#work/slug) ---------- */
   var modal = $("#modal");
   function openWork(slug) {
@@ -284,7 +324,7 @@
     } else if (isFilm(it) && it.youtube) {
       media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
     } else if (it.images && it.images.length) {
-      media.innerHTML = '<div class="gallery">' + it.images.map(function (g) { if (typeof g === "string") g = { src: g }; return '<figure class="g-item"><img loading="lazy" alt="' + esc(g.name || "") + '" src="' + esc(g.src) + '">' + (g.name ? '<figcaption><b>' + esc(g.name) + "</b>" + (g.bio ? "<span>" + esc(g.bio) + "</span>" : "") + "</figcaption>" : "") + "</figure>"; }).join("") + "</div>";
+      buildSlides(media, it.images);
     } else {
       media.innerHTML = '<img class="m-art" alt="" src="' + art(it) + '">';
     }

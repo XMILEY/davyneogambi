@@ -21,7 +21,7 @@ window.SITE = {
   formAccessKey: "2be9c9e7-ffb0-45b8-9bcb-18a7b9380307",   // Web3Forms public key; submissions go to davyneogambi@gmail.com
 
   // Slugs shown in the rotating hero (in order)
-  featured: ["most-wanted-highlight", "aflewo-2026", "wedding-film"],
+  featured: ["terms-of-the-king", "most-wanted-highlight", "detty-december-photos", "aflewo-2026", "terms-of-the-king-photos", "wedding-film", "aflewo-2026-photos"],
 
   rails: [
     {
