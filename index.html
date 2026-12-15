@@ -142,18 +142,24 @@
   <div class="creator" id="creator"></div>
 
   <dialog class="modal" id="modal" aria-labelledby="m-title">
-    <button class="icon-btn modal-close" id="mClose" aria-label="Close" type="button">✕</button>
-    <div class="modal-media" id="mMedia"></div>
-    <div class="modal-body">
-      <div class="eyebrow" id="mKind"></div>
-      <h2 id="m-title"></h2>
-      <p class="mono modal-meta" id="mMeta"></p>
-      <p class="modal-story" id="mStory"></p>
-      <div id="mPhoto"></div>
-      <p class="modal-story" id="mLogline"></p>
-      <div class="modal-links" id="mLinks"></div>
-      <dl class="credit-list" id="mCredits"></dl>
-      <div id="mCast"></div>
+    <div class="wp">
+      <button class="wp-back" id="mClose" aria-label="Back" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> Back</button>
+      <div class="wp-head">
+        <div class="eyebrow" id="mKind"></div>
+        <h2 id="m-title"></h2>
+        <p class="mono modal-meta" id="mMeta"></p>
+      </div>
+      <div class="modal-media" id="mMedia"></div>
+      <div class="modal-body">
+        <p class="modal-story" id="mStory"></p>
+        <div id="mPhoto"></div>
+        <p class="modal-story" id="mLogline"></p>
+        <div class="modal-links" id="mLinks"></div>
+        <dl class="credit-list" id="mCredits"></dl>
+        <div id="mCast"></div>
+      </div>
+      <div class="wp-cta"><b>Have a story like this?</b><a href="#contact" class="btn btn-amber">Start a project</a></div>
+      <section class="wp-more" id="mMoreWrap"><h3>More like this</h3><div class="wp-grid" id="mMore"></div></section>
     </div>
   </dialog>
 
