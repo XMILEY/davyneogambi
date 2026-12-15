@@ -275,7 +275,7 @@
 
 
   /* ---------- gallery slideshow: photos change on their own, with arrows, dots and a progress bar ---------- */
-  var SLIDE_MS = 4200;
+  var SLIDE_MS = 3500;
   function buildSlides(media, images) {
     var list = images.map(function (g) { return typeof g === "string" ? { src: g } : g; }), n = list.length;
     media.innerHTML = '<div class="slides" tabindex="0" aria-roledescription="carousel">' +
