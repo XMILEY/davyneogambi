@@ -141,7 +141,7 @@
     var cv = document.createElement("canvas");
     cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var g = cv.getContext("2d"), S = 9 /* hex size */, R = 85 /* radius in CSS px (~2.2cm); raise for a bigger burst */;
+    var g = cv.getContext("2d"), S = 9 /* hex size */, R = 70 /* radius in CSS px; raise for a bigger burst */;
     var COL = "255,122,0", W = 1, H = 1, dpr = 1;
     var overMedia = false;
     var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
@@ -165,8 +165,8 @@
     }, { passive: true });
     document.addEventListener("pointerleave", function () { want = 0; });
     function hf() {
-      hx += (tx - hx) * 0.25; hy += (ty - hy) * 0.25;
-      a += (want - a) * 0.15;
+      hx += (tx - hx) * 0.6; hy += (ty - hy) * 0.6;
+      a += (want - a) * 0.25;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       if (a > 0.01) {
@@ -177,11 +177,11 @@
         for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
           var x = c * dx + (r & 1 ? dx / 2 : 0), y = r * dy;
           var d = Math.hypot(x - hx, y - hy); if (d >= R) continue;
-          var t = 1 - d / R, h = hash(c, r), col = "rgba(" + COL + "," + a.toFixed(3) + ")";
+          var t = 1 - d / R, h = hash(c, r), col = "rgba(" + COL + "," + (a * 0.78).toFixed(3) + ")";
           g.fillStyle = col; g.strokeStyle = col;
           if (t > 0.72) {                       /* dense core: solid hexes with concentric rings */
             hexPath(x, y, S * 0.95); g.fill();
-            if (h > 0.5) { g.strokeStyle = "rgba(255,255,255," + (0.55 * a).toFixed(3) + ")"; hexPath(x, y, S * 0.5); g.stroke(); }
+            if (h > 0.5) { g.strokeStyle = "rgba(255,255,255," + (0.45 * a).toFixed(3) + ")"; hexPath(x, y, S * 0.5); g.stroke(); }
           } else if (t > 0.3) {                 /* middle band: mix of solid, outlined and ringed hexes */
             var rad = S * (0.45 + 0.5 * t);
             if (h < 0.28) { hexPath(x, y, rad); g.fill(); }
