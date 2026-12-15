@@ -136,22 +136,42 @@
     port.addEventListener("pointerleave", function () { on = false; port.classList.remove("lit"); });
   }
 
-  /* ---------- 5. cursor glow: the dark background lightens softly where the pointer is ---------- */
+  /* ---------- 5. cursor mosaic: orange tiles light up in a ~1cm radius around the pointer and fade out ---------- */
   if (fine) {
-    var glow = document.createElement("div");
-    glow.className = "fx-glow"; glow.setAttribute("aria-hidden", "true");
-    document.body.appendChild(glow);
-    var gx = -999, gy = -999, cx2 = -999, cy2 = -999, seen = false;
-    document.addEventListener("pointermove", function (e) {
-      gx = e.clientX; gy = e.clientY;
-      if (!seen) { seen = true; cx2 = gx; cy2 = gy; glow.classList.add("show"); }
-    }, { passive: true });
-    document.addEventListener("pointerleave", function () { seen = false; glow.classList.remove("show"); });
-    (function gf() {
-      cx2 += (gx - cx2) * 0.12; cy2 += (gy - cy2) * 0.12;
-      glow.style.setProperty("--gx", cx2.toFixed(1) + "px");
-      glow.style.setProperty("--gy", cy2.toFixed(1) + "px");
-      requestAnimationFrame(gf);
-    })();
+    var cv = document.createElement("canvas");
+    cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    var g = cv.getContext("2d"), TILE = 12, GAP = 2, R = 38 /* ~1cm in CSS px */;
+    var cols = 0, rows = 0, heat = null, dpr = 1, px = -999, py = -999, live = false, running = false;
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.ceil(window.innerWidth * dpr); cv.height = Math.ceil(window.innerHeight * dpr);
+      cols = Math.ceil(window.innerWidth / TILE); rows = Math.ceil(window.innerHeight / TILE);
+      heat = new Float32Array(cols * rows);
+    }
+    size(); window.addEventListener("resize", size);
+    function kick() { if (!running) { running = true; requestAnimationFrame(mf); } }
+    document.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; live = true; kick(); }, { passive: true });
+    document.addEventListener("pointerleave", function () { live = false; });
+    function mf() {
+      var c0 = Math.max(0, Math.floor((px - R) / TILE)), c1 = Math.min(cols - 1, Math.floor((px + R) / TILE));
+      var r0 = Math.max(0, Math.floor((py - R) / TILE)), r1 = Math.min(rows - 1, Math.floor((py + R) / TILE));
+      if (live) for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+        var dx = c * TILE + TILE / 2 - px, dy = r * TILE + TILE / 2 - py, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < R) { var v = 1 - d / R; v = 0.35 + 0.65 * v; var k = r * cols + c; if (v > heat[k]) heat[k] = v; }
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      var any = false;
+      for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
+        var i2 = rr * cols + cc, h = heat[i2];
+        if (h < 0.02) { heat[i2] = 0; continue; }
+        any = true;
+        g.fillStyle = "rgba(255," + Math.round(205 - 90 * h) + ",0," + (0.92 * h).toFixed(3) + ")";
+        g.fillRect(cc * TILE, rr * TILE, TILE - GAP, TILE - GAP);
+        heat[i2] = h * 0.9;
+      }
+      if (any || live) requestAnimationFrame(mf); else running = false;
+    }
   }
 })();

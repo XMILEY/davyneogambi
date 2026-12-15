@@ -384,14 +384,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .portrait .rv .t{position:absolute;inset:0;background:linear-gradient(135deg,#ff5d73,#ffb400);mix-blend-mode:multiply}
 .portrait figcaption{z-index:2}
 
-/* cursor glow: lightens the background in dark mode, softly shades it in light mode */
-.fx-glow{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(520px circle at var(--gx,-999px) var(--gy,-999px),rgba(255,255,255,.085),rgba(255,255,255,.035) 40%,transparent 72%)}
-[data-theme="light"] .fx-glow{background:radial-gradient(520px circle at var(--gx,-999px) var(--gy,-999px),rgba(60,40,0,.09),rgba(60,40,0,.035) 40%,transparent 72%)}
-.fx-glow.show{opacity:1}
+/* cursor mosaic */
+.fx-mosaic{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:5;pointer-events:none}
 
 @media (max-width:800px){.band-track{font-size:clamp(2.8rem,15vw,5rem)}}
-@media (prefers-reduced-motion:reduce){.fx-glow{display:none!important}}
+@media (prefers-reduced-motion:reduce){.fx-mosaic{display:none!important}}
 
 .modal-story{white-space:pre-line}
 .cast{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
