@@ -136,42 +136,61 @@
     port.addEventListener("pointerleave", function () { on = false; port.classList.remove("lit"); });
   }
 
-  /* ---------- 5. cursor mosaic: orange tiles light up in a ~1cm radius around the pointer and fade out ---------- */
+  /* ---------- 5. cursor halftone: orange hexagons around the pointer, dense solid centre fading to dots ---------- */
   if (fine) {
     var cv = document.createElement("canvas");
     cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var g = cv.getContext("2d"), TILE = 12, GAP = 2, R = 38 /* ~1cm in CSS px */;
-    var cols = 0, rows = 0, heat = null, dpr = 1, px = -999, py = -999, live = false, running = false;
+    var g = cv.getContext("2d"), S = 9 /* hex size */, R = 85 /* radius in CSS px (~2.2cm); raise for a bigger burst */;
+    var COL = "255,122,0", W = 1, H = 1, dpr = 1;
+    var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
     function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.ceil(window.innerWidth * dpr); cv.height = Math.ceil(window.innerHeight * dpr);
-      cols = Math.ceil(window.innerWidth / TILE); rows = Math.ceil(window.innerHeight / TILE);
-      heat = new Float32Array(cols * rows);
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
     }
     size(); window.addEventListener("resize", size);
-    function kick() { if (!running) { running = true; requestAnimationFrame(mf); } }
-    document.addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; live = true; kick(); }, { passive: true });
-    document.addEventListener("pointerleave", function () { live = false; });
-    function mf() {
-      var c0 = Math.max(0, Math.floor((px - R) / TILE)), c1 = Math.min(cols - 1, Math.floor((px + R) / TILE));
-      var r0 = Math.max(0, Math.floor((py - R) / TILE)), r1 = Math.min(rows - 1, Math.floor((py + R) / TILE));
-      if (live) for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
-        var dx = c * TILE + TILE / 2 - px, dy = r * TILE + TILE / 2 - py, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < R) { var v = 1 - d / R; v = 0.35 + 0.65 * v; var k = r * cols + c; if (v > heat[k]) heat[k] = v; }
-      }
+    function hash(c, r) { var h = (Math.imul(c, 73856093) ^ Math.imul(r, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h & 0xffff) / 65535; }
+    function hexPath(x, y, rad) {
+      g.beginPath();
+      for (var k = 0; k < 6; k++) { var an = Math.PI / 180 * (60 * k - 30); var X = x + rad * Math.cos(an), Y = y + rad * Math.sin(an); k ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.closePath();
+    }
+    function kick() { if (!running) { running = true; requestAnimationFrame(hf); } }
+    document.addEventListener("pointermove", function (e) {
+      tx = e.clientX; ty = e.clientY; want = 1;
+      if (first) { hx = tx; hy = ty; first = false; }
+      kick();
+    }, { passive: true });
+    document.addEventListener("pointerleave", function () { want = 0; });
+    function hf() {
+      hx += (tx - hx) * 0.25; hy += (ty - hy) * 0.25;
+      a += (want - a) * 0.15;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      var any = false;
-      for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
-        var i2 = rr * cols + cc, h = heat[i2];
-        if (h < 0.02) { heat[i2] = 0; continue; }
-        any = true;
-        g.fillStyle = "rgba(255," + Math.round(205 - 90 * h) + ",0," + (0.92 * h).toFixed(3) + ")";
-        g.fillRect(cc * TILE, rr * TILE, TILE - GAP, TILE - GAP);
-        heat[i2] = h * 0.9;
+      g.clearRect(0, 0, W, H);
+      if (a > 0.01) {
+        var dx = Math.sqrt(3) * S, dy = 1.5 * S;
+        var r0 = Math.floor((hy - R) / dy) - 1, r1 = Math.ceil((hy + R) / dy) + 1;
+        var c0 = Math.floor((hx - R) / dx) - 1, c1 = Math.ceil((hx + R) / dx) + 1;
+        g.lineWidth = 1.1; g.lineJoin = "round";
+        for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+          var x = c * dx + (r & 1 ? dx / 2 : 0), y = r * dy;
+          var d = Math.hypot(x - hx, y - hy); if (d >= R) continue;
+          var t = 1 - d / R, h = hash(c, r), col = "rgba(" + COL + "," + a.toFixed(3) + ")";
+          g.fillStyle = col; g.strokeStyle = col;
+          if (t > 0.72) {                       /* dense core: solid hexes with concentric rings */
+            hexPath(x, y, S * 0.95); g.fill();
+            if (h > 0.5) { g.strokeStyle = "rgba(255,255,255," + (0.55 * a).toFixed(3) + ")"; hexPath(x, y, S * 0.5); g.stroke(); }
+          } else if (t > 0.3) {                 /* middle band: mix of solid, outlined and ringed hexes */
+            var rad = S * (0.45 + 0.5 * t);
+            if (h < 0.28) { hexPath(x, y, rad); g.fill(); }
+            else if (h < 0.7) { hexPath(x, y, rad); g.stroke(); }
+            else { hexPath(x, y, rad); g.stroke(); hexPath(x, y, rad * 0.45); g.stroke(); }
+          } else {                              /* outer edge: halftone dots */
+            g.beginPath(); g.arc(x, y, 0.5 + t * 4.2 * (0.6 + h * 0.8), 0, 6.2832); g.fill();
+          }
+        }
       }
-      if (any || live) requestAnimationFrame(mf); else running = false;
+      if (a > 0.01 || want) requestAnimationFrame(hf); else running = false;
     }
   }
 })();
