@@ -384,17 +384,14 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .portrait .rv .t{position:absolute;inset:0;background:linear-gradient(135deg,#ff5d73,#ffb400);mix-blend-mode:multiply}
 .portrait figcaption{z-index:2}
 
-/* trailing cursor ring */
-.fx-ring{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .2s}
-.fx-ring.show{opacity:1}.fx-ring.hide{opacity:0}
-.fx-ring span{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--amber);border-radius:50%;
-  display:grid;place-items:center;font:700 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--amber-ink);
-  transition:width .25s,height .25s,margin .25s,background .25s}
-.fx-ring.big span{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(255,180,0,.14)}
-.fx-ring.play span{width:76px;height:76px;margin:-38px 0 0 -38px;background:var(--amber)}
+/* cursor glow: lightens the dark background where the pointer is (dark mode only) */
+.fx-glow{display:none}
+[data-theme="dark"] .fx-glow{display:block;position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(520px circle at var(--gx,-999px) var(--gy,-999px),rgba(255,255,255,.085),rgba(255,255,255,.035) 40%,transparent 72%)}
+[data-theme="dark"] .fx-glow.show{opacity:1}
 
 @media (max-width:800px){.band-track{font-size:clamp(2.8rem,15vw,5rem)}}
-@media (prefers-reduced-motion:reduce){.fx-ring{display:none}}
+@media (prefers-reduced-motion:reduce){.fx-glow{display:none!important}}
 
 .modal-story{white-space:pre-line}
 .cast{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}

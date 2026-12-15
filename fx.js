@@ -136,28 +136,22 @@
     port.addEventListener("pointerleave", function () { on = false; port.classList.remove("lit"); });
   }
 
-  /* ---------- 5. trailing cursor ring ---------- */
+  /* ---------- 5. cursor glow: the dark background lightens softly where the pointer is ---------- */
   if (fine) {
-    var ring = document.createElement("div");
-    ring.className = "fx-ring"; ring.setAttribute("aria-hidden", "true");
-    ring.innerHTML = "<span></span>";
-    document.body.appendChild(ring);
-    var label = ring.firstChild, mx = -100, my = -100, rx = -100, ry = -100, shown = false;
+    var glow = document.createElement("div");
+    glow.className = "fx-glow"; glow.setAttribute("aria-hidden", "true");
+    document.body.appendChild(glow);
+    var gx = -999, gy = -999, cx2 = -999, cy2 = -999, seen = false;
     document.addEventListener("pointermove", function (e) {
-      mx = e.clientX; my = e.clientY;
-      if (!shown) { shown = true; rx = mx; ry = my; ring.classList.add("show"); }
-      var t = e.target.closest ? e.target.closest(".card, .hero-poster, a, button, .service, .chip, input, textarea, select, .portrait") : null;
-      var play = t && t.matches(".card, .hero-poster");
-      ring.classList.toggle("big", !!t);
-      ring.classList.toggle("play", !!play);
-      label.textContent = play ? "Play" : "";
-      ring.classList.toggle("hide", !!document.querySelector("dialog[open]"));
+      gx = e.clientX; gy = e.clientY;
+      if (!seen) { seen = true; cx2 = gx; cy2 = gy; glow.classList.add("show"); }
     }, { passive: true });
-    document.addEventListener("pointerleave", function () { shown = false; ring.classList.remove("show"); });
-    (function rf() {
-      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
-      ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
-      requestAnimationFrame(rf);
+    document.addEventListener("pointerleave", function () { seen = false; glow.classList.remove("show"); });
+    (function gf() {
+      cx2 += (gx - cx2) * 0.12; cy2 += (gy - cy2) * 0.12;
+      glow.style.setProperty("--gx", cx2.toFixed(1) + "px");
+      glow.style.setProperty("--gy", cy2.toFixed(1) + "px");
+      requestAnimationFrame(gf);
     })();
   }
 })();
