@@ -72,18 +72,50 @@
   var feats = S.featured.map(bySlug).filter(Boolean);
   var HERO_MS = 3500, hIdx = 0, hTimer = null, hPaused = false, vTimer = 0;
   /* films with a YouTube video stay long enough to play; galleries and the rest get a shorter, still-comfortable slot */
-  function heroMs(i) { var f = feats[i]; return f && isFilm(f) && f.youtube ? 16000 : 6000; }
+  function heroMs(i) { var f = feats[i]; return f && isFilm(f) && f.youtube ? 9000 : 6000; }
+  var vCleanup = null;
   function heroVid(i) {
     var box = hero.querySelector(".hero-vid"); if (!box) return;
-    clearTimeout(vTimer); box.classList.remove("on"); box.innerHTML = "";
+    if (vCleanup) vCleanup();
     var f = feats[i];
     if (!f || !isFilm(f) || !f.youtube || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
-    vTimer = setTimeout(function () {
-      if (hIdx !== i || document.querySelector("dialog[open]")) return;
-      var fr = document.createElement("iframe");
-      fr.src = "https://www.youtube-nocookie.com/embed/" + f.youtube + "?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&loop=1&playlist=" + f.youtube + "&start=" + (f.previewStart || 8);
+    /* a 3-second muted preview taken from the middle of the video, then back to the thumbnail */
+    var timers = [], fr = null, sought = false, done = false;
+    function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); }
+    function cmd(fn, args) { try { fr.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: args || [] }), "*"); } catch (e) {} }
+    function onMsg(ev) {
+      if (!fr || ev.source !== fr.contentWindow || sought) return;
+      var d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+      if (!d || d.event !== "infoDelivery" || !d.info || !(d.info.duration > 20)) return;
+      sought = true; cmd("seekTo", [Math.floor(d.info.duration / 2), true]); cmd("playVideo");
+      later(show, 1000);
+    }
+    function show() {
+      if (done || hIdx !== i) return cleanup();
+      box.classList.add("on");
+      later(function () { box.classList.remove("on"); later(cleanup, 1100); }, 3000);
+    }
+    function cleanup() {
+      done = true; timers.forEach(clearTimeout); timers = [];
+      window.removeEventListener("message", onMsg);
+      box.classList.remove("on"); box.innerHTML = ""; fr = null; vCleanup = null;
+    }
+    vCleanup = cleanup;
+    later(function () {
+      if (hIdx !== i || document.querySelector("dialog[open]")) return cleanup();
+      fr = document.createElement("iframe");
+      fr.src = "https://www.youtube-nocookie.com/embed/" + f.youtube + "?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       fr.setAttribute("allow", "autoplay; encrypted-media"); fr.setAttribute("tabindex", "-1"); fr.setAttribute("aria-hidden", "true"); fr.title = "";
-      fr.addEventListener("load", function () { setTimeout(function () { if (hIdx === i) box.classList.add("on"); }, 1200); });
+      window.addEventListener("message", onMsg);
+      fr.addEventListener("load", function () {
+        var tries = 0;
+        (function listen() {
+          if (sought || done || tries++ > 12) return;
+          try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {}
+          later(listen, 400);
+        })();
+        later(function () { if (!sought) cleanup(); }, 7000);
+      });
       box.appendChild(fr);
     }, 700);
   }
@@ -335,8 +367,7 @@
   var modal = $("#modal");
   function openWork(slug) {
     var it = bySlug(slug); if (!it) return;
-    clearTimeout(hTimer); clearTimeout(vTimer);
-    var hv = hero.querySelector(".hero-vid"); if (hv) { hv.classList.remove("on"); hv.innerHTML = ""; }
+    clearTimeout(hTimer); if (vCleanup) vCleanup();
     var media = $("#mMedia");
     media.classList.toggle("is-reel", !!it.instagram);
     if (it.instagram) {
