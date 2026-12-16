@@ -499,3 +499,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .wp-more h3{font-family:var(--display);font-weight:400;font-size:1.4rem;margin:0 0 18px}
 .wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
 .wp-grid .card{flex:none;min-width:0}
+
+/* phones and tablets: no hexagon light-up or sweep on thumbnails */
+@media (hover:none),(pointer:coarse),(max-width:800px){
+  .card-media::after,.hero-poster::after{display:none!important}
+  .card-media.fx-auto,.hero-poster.fx-auto{animation:none!important}
+  .card-media.fx-auto img,.card-media.fx-lit img{transform:none!important;filter:none!important}
+  .hero-vid{display:none!important}
+}

@@ -77,7 +77,7 @@
     var box = hero.querySelector(".hero-vid"); if (!box) return;
     clearTimeout(vTimer); box.classList.remove("on"); box.innerHTML = "";
     var f = feats[i];
-    if (!f || !isFilm(f) || !f.youtube || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
+    if (!f || !isFilm(f) || !f.youtube || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
     vTimer = setTimeout(function () {
       if (hIdx !== i || document.querySelector("dialog[open]")) return;
       var fr = document.createElement("iframe");
