@@ -31,7 +31,8 @@ window.SITE = {
           logline: "The Detty December film. Coming soon.",
           meta: "Coming soon · Detty December · SBN Media",
           colors: ["#ff6b4a", "#2a0d0d"], image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
-          story: "The Detty December film is coming soon. While you wait, the photographs from the event are already live in Gallery.",
+          instagram: "DhCid8strj_",
+          story: "The full Detty December film is coming soon. Until then, here is the Detty December reel, and the photographs from the event are already live in Gallery.",
           links: [{ label: "See the photos meanwhile", href: "https://galleries.vidflow.co/f9v8zbpb" }],
           credits: [["Status", "Coming soon"], ["Partners", "Total Stewards, SBN Media"]] },
         { slug: "terms-of-the-king", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 CITAM Karen", kind: "film",
@@ -139,6 +140,13 @@ window.SITE = {
     {
       id: "reels", title: "Reels", sub: "Behind the scenes · Event recaps", portrait: true,
       items: [
+        { slug: "detty-december-reel", title: "Detty December \u00b7 Reel", sub: "Event reel \u00b7 Detty December", kind: "reel",
+          logline: "A look at Detty December.",
+          meta: "Event reel \u00b7 Instagram \u00b7 SBN Media",
+          colors: ["#ff6b4a", "#2a0d0d"], instagram: "DhCid8strj_", image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/f9v8zbpb/media/usvwt3qk/SBNMedia104.jpg?width=480&height=480&optimize=image",
+          story: "A reel from Detty December. The full film is coming soon, and the photographs from the event are already live in Gallery.",
+          links: [{ label: "See the photos", href: "https://galleries.vidflow.co/f9v8zbpb" }],
+          credits: [["Produced under", "SBN Media"], ["Partners", "Total Stewards"]] },
         { slug: "kioli-bts", title: "Behind the Scenes · Live Stream Crew", sub: "BTS · John Kioli Kalua live stream", kind: "reel",
           logline: "The crew behind the live stream.",
           meta: "Behind the scenes · Instagram reel · SBN Media",
