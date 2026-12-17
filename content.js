@@ -12,13 +12,27 @@ window.SITE = {
   phone: "+254718076738",
   phoneDisplay: "+254 718 076 738",
   partner: { prefix: "Proudly working with", name: "SBN Media", handle: "@sbnmedia._", href: "https://www.instagram.com/sbnmedia._/", logo: "assets/brands/sbn-media.png" },              // without the @
-  url: "https://yourname.vercel.app",
+  url: "https://davyneogambi.vercel.app",
   description: "Davyne Ogambi is a Nairobi-based filmmaker, photographer and designer telling stories for music, tech, community and brands.",
 
   // Optional: paste a Formspree / Getform / Web3Forms endpoint to receive
   // inquiries in your inbox. Leave "" to open the visitor's email app instead.
   formEndpoint: "https://api.web3forms.com/submit",
   formAccessKey: "2be9c9e7-ffb0-45b8-9bcb-18a7b9380307",   // Web3Forms public key; submissions go to davyneogambi@gmail.com
+
+  // Optional extras. Anything left empty ("" or []) simply does not appear on the site.
+  integrations: {
+    whatsapp: "254718076738",                      // WhatsApp number, digits only. Shown on the Work with me page only
+    whatsappText: "Hi Davyne, I saw your portfolio and I'd like to work with you.",
+    bookingUrl: "",                                 // Cal.com / Calendly link, e.g. "https://cal.com/yourname/intro-call"
+    payUrl: "",                                     // IntaSend / Paystack / Flutterwave hosted payment link for booking deposits
+    payLabel: "Pay a booking deposit",
+    instagramFeedId: "",                            // Behold.so feed ID: shows your latest Instagram posts and reels
+    youtubeChannelId: "",                           // YouTube channel ID (starts with UC...): adds a "Latest on YouTube" row
+    newsletter: true                                // "Follow new work" signup in the footer (arrives by email through Web3Forms)
+  },
+  // Testimonials: [{ quote: "...", name: "Name", role: "Company or role" }]. Leave empty to hide the section.
+  testimonials: [],
 
   // Slugs shown in the rotating hero (in order)
   featured: ["terms-of-the-king", "most-wanted-highlight", "detty-december-photos", "aflewo-2026", "terms-of-the-king-photos", "wedding-film", "aflewo-2026-photos"],

@@ -7,8 +7,20 @@
   <meta name="claude:search" content="A dark-mode portfolio template for a filmmaker, photographer and designer. Featured hero carousel, scrolling rails of films, stills and design work, client marquee, about chapters, services and a contact form. Looks like a streaming-service homepage. Placeholder content to be replaced.">
   <meta name="description" content="Filmmaker, photographer and designer telling stories for music, tech, community and brands.">
   <meta name="theme-color" content="#0b0b0c">
-  <meta property="og:title" content="Davyne Ogambi · Now Showing">
-  <meta property="og:description" content="Films, stills and brand design.">
+  <link rel="canonical" href="https://davyneogambi.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Davyne Ogambi">
+  <meta property="og:url" content="https://davyneogambi.vercel.app/">
+  <meta property="og:title" content="Davyne Ogambi · Filmmaker, Photographer &amp; Designer">
+  <meta property="og:description" content="Films, live production and photography from Nairobi, Kenya.">
+  <meta property="og:image" content="https://davyneogambi.vercel.app/assets/portrait.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Davyne Ogambi · Filmmaker, Photographer &amp; Designer">
+  <meta name="twitter:description" content="Films, live production and photography from Nairobi, Kenya.">
+  <meta name="twitter:image" content="https://davyneogambi.vercel.app/assets/portrait.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Davyne Ogambi","url":"https://davyneogambi.vercel.app/","jobTitle":"Filmmaker, Photographer & Designer","address":{"@type":"PostalAddress","addressLocality":"Nairobi","addressCountry":"KE"},"sameAs":["https://www.instagram.com/bizi4dave/"]}</script>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+  <script defer src="/_vercel/insights/script.js"></script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
   <link rel="apple-touch-icon" href="assets/favicon-180.png">
@@ -98,6 +110,7 @@
           </div>
         </div>
         <form class="form" id="form" novalidate>
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="field"><label for="f-name">Name</label><input id="f-name" class="input" required autocomplete="name" placeholder="Your name" name="name"></div>
           <div class="field"><label for="f-email">Email</label><input id="f-email" class="input" required autocomplete="email" placeholder="you@company.com" type="email" name="email"></div>
           <div class="field full"><label for="f-company">Company or brand <em>(optional)</em></label><input id="f-company" class="input" autocomplete="organization" placeholder="Who's this for?" name="company"></div>
@@ -131,6 +144,11 @@
         <span id="partnerFoot"></span>
         <a href="#contact" class="credits-big">Start a project →</a>
       </div>
+      <form class="news" id="newsForm" hidden>
+        <label for="newsEmail">Follow new work</label>
+        <div class="news-row"><input id="newsEmail" class="input" type="email" name="email" required placeholder="your@email.com" autocomplete="email"><input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-amber" type="submit">Subscribe</button></div>
+        <span class="form-note" id="newsNote"></span>
+      </form>
       <div class="credits-bottom">
         <span id="copyright"></span>
         <nav aria-label="Footer" id="footNav"></nav>
@@ -165,5 +183,6 @@
   <script src="content.js"></script>
   <script src="app.js"></script>
   <script src="fx.js" defer></script>
+  <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3A9 9 0 1 1 12 20.2z"/></svg></a>
 </body>
 </html>

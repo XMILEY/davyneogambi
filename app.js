@@ -170,12 +170,62 @@
         return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + (r.portrait ? art(it, 450, 800) : art(it, 800, 450)) + '">' + (it.soon ? '<span class="soon-badge">Coming soon</span>' : "") + '</div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">' + esc(it.sub) + "</span></div></a>";
       }).join("") + "</div></div></section>";
   }).join("");
-  document.querySelectorAll(".rail").forEach(function (rail) {
+  function bindRail(rail) {
     var track = $(".rail-track", rail), prev = $('[data-dir="-1"]', rail), next = $('[data-dir="1"]', rail);
     function upd() { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; }
     [prev, next].forEach(function (b) { b.addEventListener("click", function () { track.scrollBy({ left: +b.dataset.dir * track.clientWidth * 0.8, behavior: "smooth" }); }); });
     track.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); upd();
-  });
+  }
+  document.querySelectorAll(".rail").forEach(bindRail);
+
+
+  /* ---------- optional integrations (all driven by S.integrations in content.js) ---------- */
+  var I = S.integrations || {};
+  var waHref = I.whatsapp ? "https://wa.me/" + String(I.whatsapp).replace(/\D/g, "") + (I.whatsappText ? "?text=" + encodeURIComponent(I.whatsappText) : "") : "";
+  var waIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3A9 9 0 1 1 12 20.2z"/></svg>';
+  var wa = $("#waFloat"); if (wa && waHref) { wa.href = waHref; wa.hidden = false; }
+  function testiHtml() {
+    var T = (S.testimonials || []).filter(function (x) { return x && x.quote; });
+    if (!T.length) return "";
+    return '<section class="testi" aria-labelledby="testi-title"><div class="container"><div class="eyebrow">Kind words</div><h2 id="testi-title">What clients say</h2><div class="testi-grid">' +
+      T.map(function (x) { return '<figure class="testi-card"><blockquote>' + esc(x.quote) + "</blockquote><figcaption><b>" + esc(x.name || "") + "</b>" + (x.role ? "<span>" + esc(x.role) + "</span>" : "") + "</figcaption></figure>"; }).join("") + "</div></div></section>";
+  }
+  var after = "";
+  if (I.instagramFeedId) {
+    after += '<section class="ig-feed" aria-labelledby="ig-title"><div class="container"><div class="rail-head"><h2 id="ig-title">From Instagram</h2><p>@' + esc(S.instagram) + '</p></div><behold-widget feed-id="' + esc(I.instagramFeedId) + '"></behold-widget></div></section>';
+    var bs = document.createElement("script"); bs.type = "module"; bs.src = "https://w.behold.so/widget.js"; document.head.appendChild(bs);
+  }
+  after += testiHtml();
+  $("#rails").insertAdjacentHTML("afterend", after);
+  if (I.youtubeChannelId) {
+    fetch("/api/youtube?channel=" + encodeURIComponent(I.youtubeChannelId)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.videos) return;
+      var known = {}; all.forEach(function (x) { if (x.youtube) known[x.youtube] = 1; });
+      var fresh = j.videos.filter(function (v) { return !known[v.id]; }).slice(0, 8);
+      if (!fresh.length) return;
+      var yr = { id: "youtube", title: "Latest on YouTube", sub: "Straight from the channel", items: [] };
+      yr.items = fresh.map(function (v) { return { slug: "yt-" + v.id, title: v.title, sub: "YouTube", kind: "film", youtube: v.id, image: "https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg", meta: "YouTube", _rail: yr }; });
+      yr.items.forEach(function (it) { all.push(it); });
+      var tmp = document.createElement("div");
+      tmp.innerHTML = '<section class="rail" id="youtube" aria-labelledby="youtube-title"><div class="container"><div class="rail-head"><h2 id="youtube-title">' + esc(yr.title) + "</h2><p>" + esc(yr.sub) + '</p><div class="arrows"><button class="icon-btn" data-dir="-1" aria-label="Scroll left" type="button">' + chev(-1) + '</button><button class="icon-btn" data-dir="1" aria-label="Scroll right" type="button">' + chev(1) + '</button></div></div><div class="rail-track">' +
+        yr.items.map(function (it) { return '<a href="#work/' + it.slug + '" class="card"><div class="card-media"><img alt="" loading="lazy" decoding="async" src="' + esc(it.image) + '"></div><div class="card-info"><span class="card-title">' + esc(it.title) + '</span><span class="card-sub">YouTube</span></div></a>'; }).join("") + "</div></div></section>";
+      var sec = tmp.firstChild; $("#rails").appendChild(sec); bindRail(sec);
+    }).catch(function () {});
+  }
+  /* footer newsletter signup (Web3Forms) */
+  var nf = $("#newsForm");
+  if (nf && I.newsletter && S.formEndpoint && S.formAccessKey) {
+    nf.hidden = false;
+    nf.addEventListener("submit", function (e) {
+      e.preventDefault(); if (!nf.checkValidity()) { nf.reportValidity(); return; }
+      var d = new FormData(nf), note = $("#newsNote"), b = nf.querySelector("button");
+      d.append("access_key", S.formAccessKey); d.append("subject", "Newsletter signup: " + d.get("email")); d.append("from_name", "Portfolio website"); d.append("message", "Please add me to your list: " + d.get("email"));
+      b.disabled = true; note.textContent = "Subscribing…";
+      fetch(S.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: d }).then(function (r) { return r.json(); })
+        .then(function (j) { if (j.success === false) throw 0; nf.reset(); note.textContent = "You're in. I'll share new work with you."; })
+        .catch(function () { note.textContent = "Couldn't subscribe. Please try again."; }).finally(function () { b.disabled = false; });
+    });
+  }
 
   /* ---------- brands marquee ---------- */
   var brandHtml = S.brands.map(function (b) {
@@ -298,12 +348,13 @@
         '<a class="cr-card" href="mailto:' + esc(S.email) + '"><span class="mono">Email</span><b>' + esc(S.email) + '</b></a>' +
         (S.phone ? '<a class="cr-card" href="' + telHref + '"><span class="mono">Phone</span><b>' + esc(phoneShow) + '</b></a>' : "") +
         '<div class="cr-card"><span class="mono">Brands &amp; clients</span><b>' + S.brands.length + "</b></div></div>" +
-        '<div class="cr-actions"><a class="btn btn-amber" href="#creator-brief">Send a brief</a><a class="btn btn-ghost" href="#films">See my films</a></div><div class="cr-partner">' + partnerPill() + '</div></div>' +
+        '<div class="cr-actions"><a class="btn btn-amber" href="#creator-brief">Send a brief</a>' + (waHref ? '<a class="btn btn-wa" href="' + esc(waHref) + '" target="_blank" rel="noreferrer">' + waIcon + ' WhatsApp me</a>' : "") + (I.bookingUrl ? '<a class="btn btn-ghost" href="#book">Book a call</a>' : "") + (I.payUrl ? '<a class="btn btn-ghost" href="' + esc(I.payUrl) + '" target="_blank" rel="noreferrer">' + esc(I.payLabel || "Pay a booking deposit") + '</a>' : "") + '<a class="btn btn-ghost" href="#films">See my films</a></div><div class="cr-partner">' + partnerPill() + '</div></div>' +
         '<figure class="portrait" style="margin:0">' + portraitHtml + "</figure></div></section>" +
       '<section class="cr-sec"><div class="container"><div class="eyebrow">' + esc(C.coverEyebrow) + "</div><h2>" + esc(C.coverHeading) + '</h2><div class="services">' + cover + "</div></div></section>" +
       spec +
       '<section class="cr-sec"><div class="container cr-formats"><div><div class="eyebrow">' + esc(C.formatsEyebrow) + "</div><h2>" + esc(C.formatsHeading) + "</h2><ul class=\"cr-list\">" + C.formats.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></div>" + rate + "</div></section>" +
       '<section class="cr-sec"><div class="container"><ol class="process">' + S.process.map(function (p, i) { return '<li><span class="mono">Step ' + (i + 1) + "</span><b>" + esc(p[0]) + "</b><p>" + esc(p[1]) + "</p></li>"; }).join("") + "</ol></div></section>" +
+      (I.bookingUrl ? '<section class="cr-sec cr-book" id="book"><div class="container"><div class="eyebrow">Book a call</div><h2>Pick a time that suits you</h2><iframe src="' + esc(I.bookingUrl) + '" loading="lazy" title="Book a call"></iframe></div></section>' : "") + testiHtml() +
       '<section class="cr-brief" id="creator-brief"><div id="creatorFormSlot"></div></section>' +
       '<footer class="cr-foot"><div class="container"><span>© ' + new Date().getFullYear() + " " + esc(S.name) + '</span><nav aria-label="Creator footer"><a href="#top">Full portfolio</a><a href="' + esc(igUrl) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.phone ? '<a href="' + telHref + '">Call</a>' : "") + '</nav></div></footer>';
   }
