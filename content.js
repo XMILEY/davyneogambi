@@ -24,7 +24,7 @@ window.SITE = {
   integrations: {
     whatsapp: "254718076738",                      // WhatsApp number, digits only. Shown on the Work with me page only
     whatsappText: "Hi Davyne, I saw your portfolio and I'd like to work with you.",
-    bookingUrl: "",                                 // Cal.com / Calendly link, e.g. "https://cal.com/yourname/intro-call"
+    bookingUrl: "https://cal.com/davyne-ogambi-wielzd",                                 // Cal.com / Calendly link, e.g. "https://cal.com/yourname/intro-call"
     payUrl: "",                                     // IntaSend / Paystack / Flutterwave hosted payment link for booking deposits
     payLabel: "Pay a booking deposit",
     instagramFeedId: "",                            // Behold.so feed ID: shows your latest Instagram posts and reels
