@@ -35,7 +35,7 @@ window.SITE = {
   testimonials: [],
 
   // Slugs shown in the rotating hero (in order)
-  featured: ["terms-of-the-king", "most-wanted-highlight", "detty-december-photos", "aflewo-2026", "terms-of-the-king-photos", "wedding-film", "aflewo-2026-photos"],
+  featured: ["detty-december-film", "terms-of-the-king", "most-wanted-highlight", "detty-december-photos", "aflewo-2026", "terms-of-the-king-photos", "wedding-film", "aflewo-2026-photos"],
 
   rails: [
     {
