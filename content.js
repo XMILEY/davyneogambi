@@ -41,6 +41,13 @@ window.SITE = {
     {
       id: "films", title: "Films", sub: "Events · Weddings · Highlights",
       items: [
+        { slug: "sol-fest-2026-film", title: "Sol Fest 2026 \u00b7 The After Movie", sub: "After movie \u00b7 Sol Fest 2026", kind: "film", soon: true,
+          logline: "The Sol Fest 2026 after movie is coming soon.",
+          meta: "After movie \u00b7 Sol Fest 2026 \u00b7 SBN Media",
+          colors: ["#f5a524", "#2a1405"], image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/fpctcsj5/media/rzqymzlu/SBNMedia142.jpg?width=480&height=480&optimize=image",
+          story: "The Sol Fest 2026 after movie is coming soon. Three nights of Kenyan music, cut into one film. In the meantime, the photographs are already live in the gallery.",
+          links: [{ label: "See the photos", href: "https://galleries.vidflow.co/fpctcsj5" }, { label: "Sol Fest on Instagram", href: "https://www.instagram.com/solfestafrica/" }],
+          credits: [["Event", "Sol Fest 2026, Nairobi"], ["Produced under", "SBN Media"]] },
         { slug: "detty-december-film", title: "Detty December \u00b7 The Film", sub: "Aftermovie \u00b7 Detty Dezemba Festival 2026", kind: "film",
           logline: "Wizkid, Uncle Waffles, Mistac and Leemckrazy live in Nairobi.",
           meta: "Aftermovie \u00b7 Detty Dezemba Festival 2026 \u00b7 SBN Media",
@@ -92,6 +99,14 @@ window.SITE = {
     {
       id: "stills", title: "Gallery", sub: "Events · Music · Candid moments",
       items: [
+        { slug: "sol-fest-2026-photos", title: "Sol Fest 2026", sub: "Event photography · The Heritage Collective", kind: "stills",
+          logline: "One of Kenya's biggest music festivals, caught in frames.",
+          meta: "Event photography · Sol Fest 2026 · Nairobi · SBN Media",
+          colors: ["#f5a524", "#2a1405"], images: [],
+          image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/fpctcsj5/media/rzqymzlu/SBNMedia142.jpg?width=480&height=480&optimize=image",
+          story: "Sol Fest was born in 2021, when Sauti Sol and Sol Generation set out to build a home for Kenyan music, and every December it fills Nairobi with the proof. In 2026 the festival ran across three nights, and this is how it looked from the front: the roar of the crowd, light cutting through the dark, artists giving everything and strangers turning into one voice.\n\nThese are the frames I took for SBN Media, shot with a lot of love for catching a moment exactly the way it feels. Open the full gallery to relive the night, and keep an eye on Films: the Sol Fest after movie is coming soon.",
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/fpctcsj5" }, { label: "Sol Fest on Instagram", href: "https://www.instagram.com/solfestafrica/" }],
+          credits: [["Event", "Sol Fest 2026, Nairobi"], ["Photography", "Davyne Ogambi"], ["Produced under", "SBN Media"], ["Festival", "Sol Fest · @solfestafrica"]] },
         { slug: "detty-december-photos", title: "Detty December", sub: "Event photography · Total Stewards", kind: "stills",
           logline: "The photographs from Detty December.",
           meta: "Event photography · Detty December · SBN Media",
@@ -226,7 +241,8 @@ window.SITE = {
     { name: "CITAM Karen", logo: "assets/brands/citam-karen.png", href: "https://www.instagram.com/citamkaren/", height: 72 },
     { name: "Kolacopia", logo: "assets/brands/kolacopia.png", href: "https://www.instagram.com/kolacopia/", note: "via SBN Media", height: 64 },
     { name: "Active Vibes KE", logo: "assets/brands/active-vibes-ke.png", href: "https://www.instagram.com/activevibeske/", note: "via SBN Media", height: 60 },
-    { name: "Total Steward Services", logo: "assets/brands/total-steward-services.png", href: "https://www.instagram.com/totalstewardservices/", color: true, height: 50 }
+    { name: "Total Steward Services", logo: "assets/brands/total-steward-services.png", href: "https://www.instagram.com/totalstewardservices/", color: true, height: 50 },
+    { name: "Sol Fest", href: "https://www.instagram.com/solfestafrica/" }
   ],
 
   about: {
