@@ -242,7 +242,7 @@ window.SITE = {
     { name: "Kolacopia", logo: "assets/brands/kolacopia.png", href: "https://www.instagram.com/kolacopia/", note: "via SBN Media", height: 64 },
     { name: "Active Vibes KE", logo: "assets/brands/active-vibes-ke.png", href: "https://www.instagram.com/activevibeske/", note: "via SBN Media", height: 60 },
     { name: "Total Steward Services", logo: "assets/brands/total-steward-services.png", href: "https://www.instagram.com/totalstewardservices/", color: true, height: 50 },
-    { name: "Sol Fest", href: "https://www.instagram.com/solfestafrica/" }
+    { name: "Sol Fest", logo: "assets/brands/sol-fest.png", href: "https://www.instagram.com/solfestafrica/", height: 64 }
   ],
 
   about: {
