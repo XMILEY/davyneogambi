@@ -152,7 +152,7 @@
     var cv = document.createElement("canvas");
     cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var g = cv.getContext("2d"), S = 9 /* hex size */, R = fine ? 70 : 56 /* radius in CSS px; raise for a bigger burst */;
+    var g = cv.getContext("2d"), S = 4.5 /* hex size */, R = fine ? 35 : 28 /* radius in CSS px; raise for a bigger burst */;
     var COL = "212,175,106", W = 1, H = 1, dpr = 1;
     var overMedia = false;
     var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
@@ -206,7 +206,7 @@
         var dx = Math.sqrt(3) * S, dy = 1.5 * S;
         var r0 = Math.floor((hy - R) / dy) - 1, r1 = Math.ceil((hy + R) / dy) + 1;
         var c0 = Math.floor((hx - R) / dx) - 1, c1 = Math.ceil((hx + R) / dx) + 1;
-        g.lineWidth = 1.1; g.lineJoin = "round";
+        g.lineWidth = 0.7; g.lineJoin = "round";
         for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
           var x = c * dx + (r & 1 ? dx / 2 : 0), y = r * dy;
           var d = Math.hypot(x - hx, y - hy); if (d >= R) continue;
@@ -221,7 +221,7 @@
             else if (h < 0.7) { hexPath(x, y, rad); g.stroke(); }
             else { hexPath(x, y, rad); g.stroke(); hexPath(x, y, rad * 0.45); g.stroke(); }
           } else {                              /* outer edge: halftone dots */
-            g.beginPath(); g.arc(x, y, 0.5 + t * 4.2 * (0.6 + h * 0.8), 0, 6.2832); g.fill();
+            g.beginPath(); g.arc(x, y, 0.25 + t * 2.1 * (0.6 + h * 0.8), 0, 6.2832); g.fill();
           }
         }
       }
