@@ -301,34 +301,6 @@
   $("#copyright").textContent = "© " + new Date().getFullYear() + " " + S.name;
   $("#footNav").innerHTML = '<a href="https://instagram.com/' + esc(S.instagram) + '" target="_blank" rel="noreferrer">Instagram</a><a href="mailto:' + esc(S.email) + '">Email</a>' + (S.phone ? '<a href="' + telHref + '">Call</a>' : "") + (S.creator ? '<a href="#creator">Work with me</a>' : "") + '<a href="#top">Back to top</a>';
 
-  /* ---------- intro splash ---------- */
-  (function () {
-    var el = $("#intro"), I = S.intro;
-    if (!el) return;
-    if (!I || I.enabled === false || document.documentElement.classList.contains("no-intro")) { el.remove(); return; }
-    var parts = S.name.split(" "), first = parts.shift();
-    $("#introName").innerHTML = esc(first) + (parts.length ? "<br>" + esc(parts.join(" ")) : "");
-    $("#introRoles").textContent = (S.roles + " · " + S.city).toUpperCase();
-    $("#introL1").textContent = (I.lines && I.lines[0]) || "";
-    $("#introL2").textContent = (I.lines && I.lines[1]) || "";
-    $("#introKicker").textContent = I.kicker || "";
-    var ms = I.duration || 7000, done = false;
-    el.style.setProperty("--intro-ms", ms + "ms");
-    document.body.classList.add("intro-open");
-    el.classList.add("play");
-    function end() {
-      if (done) return; done = true;
-      try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {}
-      el.classList.add("out");
-      document.body.classList.remove("intro-open");
-      setTimeout(function () { el.remove(); }, 700);
-    }
-    var timer = setTimeout(end, ms);
-    $("#introSkip").addEventListener("click", function () { clearTimeout(timer); end(); });
-    document.addEventListener("keydown", function k(e) { if (e.key === "Escape" && !done) { clearTimeout(timer); end(); document.removeEventListener("keydown", k); } });
-    $("#introSkip").focus({ preventScroll: true });
-  })();
-
   /* ---------- creator page (#creator) ---------- */
   var C = S.creator;
   if (C && $("#creator")) {

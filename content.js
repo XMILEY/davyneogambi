@@ -206,14 +206,6 @@ window.SITE = {
     },
   ],
 
-  // Opening splash shown once per visit (visitors can skip it). Set enabled:false to turn it off.
-  intro: {
-    enabled: true,
-    lines: ["I make things worth watching.", "Films, stills and brands, shaped around the people behind them."],
-    kicker: "Let's make something good.",
-    duration: 7000                      // milliseconds
-  },
-
   // The "work with me" page at /#creator
   creator: {
     eyebrow: "Filmmaker · Photographer · Designer",

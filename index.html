@@ -30,24 +30,9 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     try { var t = localStorage.getItem('portfolio-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-    try { if (sessionStorage.getItem('intro-seen') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('no-intro'); } catch (e) {}
   </script>
-  <noscript><style>.intro{display:none!important}</style></noscript>
 </head>
 <body>
-  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Intro">
-    <div class="intro-inner">
-      <span class="logo intro-logo" aria-hidden="true"></span>
-      <div class="intro-name" id="introName" role="heading" aria-level="1"></div>
-      <p class="intro-roles" id="introRoles"></p>
-      <p class="intro-line" id="introL1"></p>
-      <p class="intro-line" id="introL2"></p>
-      <p class="intro-kicker" id="introKicker"></p>
-    </div>
-    <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
-    <div class="intro-bar" id="introBar"></div>
-  </div>
-
   <a href="#films" class="sr-only">Skip to work</a>
   <div id="top"></div>
 
@@ -61,6 +46,32 @@
   </nav>
 
   <main>
+    <section class="lx" id="lx" aria-label="Inside the camera">
+      <div class="lx-track">
+        <div class="lx-stage">
+          <canvas aria-hidden="true"></canvas>
+          <svg class="lx-line" aria-hidden="true"><line/><circle r="5"/></svg>
+          <div class="lx-title">
+            <h1>Stories, brought to life.</h1>
+            <p>Davyne Ogambi · Filmmaker &amp; photographer, Nairobi</p>
+            <span class="lx-scroll">Scroll to take the camera apart ↓</span>
+          </div>
+          <aside class="lx-card" aria-live="polite"><span class="mono lx-num"></span><h3></h3><p class="lx-text"></p><p class="lx-tip"></p></aside>
+          <div class="lx-outro"><h2>Every part has a job. Mine is the story.</h2><a class="btn btn-amber" href="#contact">Start a project</a></div>
+          <div class="lx-dots"></div>
+          <a class="lx-skip mono" href="#lxWork">Skip to work</a>
+          <div class="lx-prog" aria-hidden="true"><i></i></div>
+          <ul class="lx-fallback"></ul>
+        </div>
+      </div>
+    </section>
+    <section class="lx-show" id="lxWork" aria-labelledby="lxWork-title">
+      <div class="container">
+        <h2 id="lxWork-title">Bold nights, honest moments, made cinematic.</h2>
+        <a class="lx-reel" href="#work/most-wanted-highlight"><span>Play</span><i aria-hidden="true">▶</i><span>Reel</span></a>
+        <div class="lx-wall" id="lxWall"></div>
+      </div>
+    </section>
     <header class="hero" id="hero"></header>
     <div class="rails" id="rails"></div>
 
@@ -182,6 +193,7 @@
 
   <script src="content.js"></script>
   <script src="app.js"></script>
+  <script src="intro3d.js" defer></script>
   <script src="fx.js" defer></script>
   <script src="season.js" defer></script>
   <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3A9 9 0 1 1 12 20.2z"/></svg></a>
