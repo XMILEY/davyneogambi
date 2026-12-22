@@ -153,7 +153,7 @@
     cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
     var g = cv.getContext("2d"), S = 9 /* hex size */, R = fine ? 70 : 56 /* radius in CSS px; raise for a bigger burst */;
-    var COL = "255,122,0", W = 1, H = 1, dpr = 1;
+    var COL = "212,175,106", W = 1, H = 1, dpr = 1;
     var overMedia = false;
     var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
     function size() {
