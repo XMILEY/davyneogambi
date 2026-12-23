@@ -356,6 +356,57 @@ function start() {
     deep.style.transform = "translate3d(" + (-mx * 46).toFixed(1) + "px," + (-my * 30 - p * 60).toFixed(1) + "px,0) scale(" + (1 + p * 0.35).toFixed(3) + ")";
   }
 
+  /* ---------- turn it by hand, and press the shutter ---------- */
+  const cv = $("canvas"), ray = new THREE.Raycaster();
+  let uy = 0, ux = 0, drag = null;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  /* the buttons that count as the shutter: the two on top and the SHUTTER wheel at the back */
+  const keys = [[top, -1.45, 1.33, 0.2], [top, -0.82, 1.26, 0.06], [rear, -1.32, -0.36, -0.66]].map((k) => { const o = new THREE.Object3D(); o.position.set(k[1], k[2], k[3]); k[0].add(o); return o; });
+  const love = document.createElement("div"); love.className = "lx-love"; love.setAttribute("role", "status");
+  stage.appendChild(love);
+  let loveTimer = 0;
+  function sayLove() {
+    const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#lxg)" d="M12 21.2C5.4 16.4 2 12.9 2 8.8 2 5.8 4.3 3.5 7.2 3.5c1.9 0 3.7 1 4.8 2.7 1.1-1.7 2.9-2.7 4.8-2.7C19.7 3.5 22 5.8 22 8.8c0 4.1-3.4 7.6-10 12.4z"/></svg>';
+    let bits = "";
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, d = 110 + Math.random() * 130; bits += '<i style="--x:' + (Math.cos(a) * d).toFixed(0) + "px;--y:" + (Math.sin(a) * d).toFixed(0) + "px;--s:" + (14 + Math.random() * 18).toFixed(0) + 'px">' + heart + "</i>"; }
+    love.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cc"/><stop offset=".45" stop-color="#e4c066"/><stop offset="1" stop-color="#a8823c"/></linearGradient></defs></svg><b></b>' +
+      bits + '<div class="lx-heart">' + heart + "<p>Much love from Diana to Davyne</p></div>";
+    love.classList.remove("on"); void love.offsetWidth; love.classList.add("on");
+    clearTimeout(loveTimer); loveTimer = setTimeout(() => { love.classList.remove("on"); love.innerHTML = ""; }, 4200);
+  }
+  function onShutter(x, y) {
+    const r = cv.getBoundingClientRect(), v = new THREE.Vector3(), from = new THREE.Vector3();
+    scene.updateMatrixWorld(); camera.getWorldPosition(from);
+    return keys.some((k) => {
+      k.getWorldPosition(v);
+      const far = from.distanceTo(v), dir = v.clone().sub(from).normalize();
+      const px = (r.height / 2 / Math.tan((camera.fov * Math.PI) / 360)) / far; /* pixels per unit at the button */
+      v.project(camera);
+      if (Math.hypot(r.left + (v.x + 1) / 2 * r.width - x, r.top + (1 - v.y) / 2 * r.height - y) > Math.max(30, px * 0.34)) return false;
+      ray.set(from, dir); /* not while the button is on the far side of the camera */
+      const hit = ray.intersectObject(rig, true)[0];
+      return !hit || hit.distance > far - 0.35;
+    });
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag) { if (e.pointerType === "mouse") cv.style.cursor = onShutter(e.clientX, e.clientY) ? "pointer" : "grab"; return; }
+    if (e.pointerId !== drag.id) return;
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) { drag.moved = true; cv.style.cursor = "grabbing"; }
+    if (drag.moved) { uy += (e.clientX - drag.x) * 0.011; ux += (e.clientY - drag.y) * 0.009; }
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  cv.addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && performance.now() - drag.t < 600 && onShutter(e.clientX, e.clientY)) sayLove();
+    drag = null; cv.style.cursor = "grab";
+  });
+  cv.addEventListener("pointercancel", () => { drag = null; }); /* an up-and-down swipe scrolls the page */
+
   /* ---------- scroll ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -371,6 +422,7 @@ function start() {
   }
   let target = 0, cur = 0, chapter = -2, W = 0, H = 0, visible = true, mx = 0, my = 0, look = 0;
   function measure() {
+    if (drag && !drag.moved) drag = null;
     const r = track.getBoundingClientRect(), total = track.offsetHeight - stage.offsetHeight;
     target = clamp(-r.top / total, 0, 1);
   }
@@ -418,11 +470,15 @@ function start() {
     if (!reduce) fan.rotation.z = -time / 90;
     screws.forEach((s) => { const u = s.userData; s.visible = open > 0.04; s.position.set(u.x * (1 + open * 0.95), u.y * (1 + open * 0.9), -0.3 + open * (0.2 + (u.i % 3) * 0.45)); s.rotation.z = open * 14; });
 
-    rig.rotation.y = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.85));
-    rig.rotation.x = (0.16 + (reduce ? 0 : my * 0.14)) * (1 - look) + 0.03 * look;
+    /* a hand-turned camera stays put until the page is scrolled on, then settles back into the story */
+    if (!drag && Math.abs(target - cur) > 0.0015) { const back = Math.exp(-5 * dt); uy = wrap(uy) * back; ux = wrap(ux) * back; }
+    const turned = Math.min(1, Math.hypot(wrap(uy), wrap(ux)));
+    const story = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.85));
+    rig.rotation.y = story + uy;
+    rig.rotation.x = ux + (0.16 + (reduce ? 0 : my * 0.14)) * (1 - look) + 0.03 * look;
 
     /* the caption shows only while the screen faces the viewer */
-    const facing = Math.cos(rig.rotation.y);
+    const facing = Math.cos(story);
     if (i < 0 || facing < -0.25) show(shots[Math.max(i, 0)]);
     U.k.value = Math.min(1, U.k.value + dt / 1.15);
     card.classList.toggle("on", i >= 0 && facing < -0.6);
@@ -437,9 +493,9 @@ function start() {
     const mix = (a, b) => a + (b - a) * look;
     const sx = wide ? 0 : -SX * look; /* centre the screen on phones */
     const cx = -0.55 * open * (1 - look) + sx - (wide ? 0 : 0.3 * intro); /* keep the separated parts centred */
-    camera.position.set(cx, mix(0.2, wide ? 0 : SY), mix(dist + 1.4, 0.65 + near + (1 + facing) * 1.3) /* step back while the lens swings past */); camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
+    camera.position.set(cx, mix(0.2, wide ? 0 : SY), mix(dist + 1.4, 0.65 + near + (1 + facing) * 1.3 + turned * 2.8) /* step back while the lens swings past */); camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
     if (!reduce) {
-      const free = 1 - look * 0.75, drift = matchMedia("(hover: none)").matches ? Math.sin(time / 3400) * 0.22 : mx;
+      const free = (1 - look * 0.75) * (drag ? 0 : 1), drift = matchMedia("(hover: none)").matches ? Math.sin(time / 3400) * 0.22 : mx;
       camera.position.x += drift * 1.7 * free; camera.position.y -= my * 0.9 * free;
       camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
     }
