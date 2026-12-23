@@ -575,3 +575,31 @@ body.view-creator .wa-float:not([hidden]){display:grid}
 @media (prefers-reduced-motion:reduce){.lx-title h1{animation:none}.lx-work{opacity:1;transform:none;transition:none}}
 
 .lx-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- moving type, ribbon and the gallery panel ---------- */
+main{overflow-x:clip}
+.lx-show{position:relative;isolation:isolate}
+.lx-show h2.mv-head{max-width:none;margin:0 auto 20px;font-size:clamp(2.3rem,7.4vw,7rem);line-height:1.08}
+.mv-head span{display:block;will-change:transform}
+.mv-head span:nth-child(2){color:var(--amber)}
+.mv-ribbon{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+.mv-ribbon path{fill:none;stroke:#d4af6a;stroke-width:clamp(10px,2vw,30px);stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.5}
+.mo{height:230vh;position:relative;margin-bottom:40px}
+.mo-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.mo-panel{display:block;width:min(1240px,94vw);height:min(68svh,640px);background:linear-gradient(120deg,#4a1024,#9b2c4a 55%,#b8904a);padding:clamp(12px,2.4vw,34px);will-change:transform;transform-origin:50% 50%}
+.mo-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,30px);height:100%}
+.mo-shots img{width:100%;height:100%;object-fit:cover;min-height:0}
+.mo-shots{grid-template-rows:100%;overflow:hidden}
+.mo-word{position:absolute;pointer-events:none;font:400 clamp(2.6rem,9.5vw,9rem)/1 var(--display);color:#fbf4e2;text-shadow:0 6px 40px rgba(0,0,0,.65);text-transform:uppercase;white-space:nowrap;will-change:transform}
+.mo-a{left:5vw;top:30%}
+.mo-b{right:5vw;bottom:24%}
+.mo-cta{position:absolute;bottom:calc(50% - min(34svh,320px) - 34px);left:0;right:0;text-align:center;pointer-events:none;color:var(--fg-2,var(--fg-3))}
+html:not(.mv-on) .mo{height:auto;padding:30px 0}
+html:not(.mv-on) .mo-stage{position:relative;height:auto;padding:40px 0}
+html:not(.mv-on) .mv-ribbon{display:none}
+.lx-title>*{transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.loading .lx-title>*{opacity:0;transform:translateX(-60vw)}
+.loading .lx-title>p{transform:translateX(60vw)}
+.lx-title p{transition-delay:.12s}
+.lx-title .lx-scroll{transition-delay:.3s}
+@media (max-width:700px){.mo{height:200vh}.mo-panel{height:52svh;padding:8px}.mo-shots{gap:6px}.mo-a{top:24%}.mo-b{bottom:22%}.mo-cta{bottom:14%}}

@@ -336,6 +336,7 @@ function start() {
   function frame(time) {
     requestAnimationFrame(frame);
     if (!visible || document.hidden || !W) return;
+    if (prev && document.documentElement.classList.contains("loading")) return; /* one warm-up frame is enough behind the loading screen */
     const dt = Math.min((time - prev) / 1000, 0.25); prev = time;
     cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-6 * dt));
     const p = cur, open = smooth(0.05, 0.14, p) * (1 - smooth(0.22, FROM, p));
@@ -384,6 +385,7 @@ function start() {
     renderer.render(scene, camera);
 
   }
+  renderer.compile(scene, camera); /* build the shaders now, while the loading screen is up */
   requestAnimationFrame(frame);
   root.classList.add("ready");
 }

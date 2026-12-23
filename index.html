@@ -31,8 +31,85 @@
   <script>
     try { var t = localStorage.getItem('portfolio-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
   </script>
+  <style>
+    /* loading screen: inline so it paints before anything else arrives */
+    .ld{position:fixed;inset:0;z-index:2147483600;background:#08080a;color:#f5f0e6;overflow:hidden;font-family:Manrope,Arial,sans-serif;animation:ld-failsafe .4s 6s forwards}
+    .ld-rows{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh 0;font:400 clamp(2.6rem,9vw,8rem)/1 'Dela Gothic One','Arial Black',sans-serif;text-transform:uppercase;white-space:nowrap;opacity:.5}
+    .ld-rows div{display:inline-block;align-self:flex-start;color:transparent;-webkit-text-stroke:1px rgba(212,175,106,.55);animation:ld-left 7s linear infinite}
+    .ld-rows div:nth-child(even){animation-name:ld-right;align-self:flex-end}
+    .ld-core{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:#08080a;box-shadow:0 0 60px 40px #08080a}
+    .ld-core svg{position:absolute;inset:0;transform:rotate(-90deg)}
+    .ld-core circle{fill:none;stroke-width:2;stroke:rgba(212,175,106,.18)}
+    .ld-core circle+circle{stroke:#d4af6a;stroke-linecap:round;stroke-dasharray:565.5;stroke-dashoffset:565.5}
+    .ld-mark{position:absolute;left:50%;top:50%;width:112px;height:53px;margin:-27px 0 0 -56px;background:linear-gradient(105deg,#a8823c,#d4af6a 30%,#fff3cc 50%,#d4af6a 70%,#a8823c) 0 0/220% 100%;-webkit-mask:url(assets/logo-mark.png) center/contain no-repeat;mask:url(assets/logo-mark.png) center/contain no-repeat;animation:ld-in .7s cubic-bezier(.2,.8,.2,1) both,ld-shine 1.8s linear infinite}
+    .ld-num{position:absolute;left:4vw;bottom:2vh;font-size:clamp(4rem,13vw,10rem);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+    .ld-place{position:absolute;right:4vw;bottom:4vh;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:#c4bdaf}
+    html.loading,html.loading body{overflow:hidden}
+    @keyframes ld-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @keyframes ld-right{from{transform:translateX(0)}to{transform:translateX(50%)}}
+    @keyframes ld-in{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
+    @keyframes ld-shine{to{background-position:-220% 0}}
+    @keyframes ld-failsafe{to{opacity:0;visibility:hidden}}
+    @media (prefers-reduced-motion:reduce){.ld-rows div,.ld-mark{animation:none}}
+  </style>
+  <noscript><style>.ld{display:none}</style></noscript>
 </head>
 <body>
+  <div class="ld" id="ld" role="status" aria-label="Loading">
+    <div class="ld-rows" aria-hidden="true"><div>Films ✦ Films ✦ Films ✦ Films ✦ Films ✦ Films ✦ </div><div>Photography ✦ Photography ✦ Photography ✦ Photography ✦ Photography ✦ Photography ✦ </div><div>Live production ✦ Live production ✦ Live production ✦ Live production ✦ Live production ✦ Live production ✦ </div><div>Stories ✦ Stories ✦ Stories ✦ Stories ✦ Stories ✦ Stories ✦ </div></div>
+    <div class="ld-core" aria-hidden="true"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="90"/><circle id="ldRing" cx="95" cy="95" r="90"/></svg><span class="ld-mark"></span></div>
+    <div class="ld-num" id="ldNum" aria-hidden="true">0</div>
+    <div class="ld-place" aria-hidden="true">Davyne Ogambi · Nairobi</div>
+  </div>
+  <script>
+  /* Loading screen. Counts what the site needs (fonts, pictures, the 3D camera) and opens when it is in,
+     or at 4 seconds, whichever comes first. Anything still on its way keeps loading behind the page. */
+  (function () {
+    var root = document.documentElement, ld = document.getElementById("ld");
+    var num = document.getElementById("ldNum"), ring = document.getElementById("ldRing");
+    var CAP = 4000, MIN = 1400, done = 0, total = 1, shown = 0, finished = false;
+    root.classList.add("loading");
+    function step() { done++; }
+    function collect() {
+      var urls = {}, seen = new Set(); /* the content list links back to itself */
+      (function walk(o) {
+        if (typeof o === "string") { if (/^assets\/.+\.(jpe?g|png|webp)$/i.test(o)) urls[o] = 1; return; }
+        if (!o || typeof o !== "object" || seen.has(o)) return;
+        seen.add(o);
+        if (typeof o.youtube === "string" && !o.image) urls["https://i.ytimg.com/vi/" + o.youtube + "/maxresdefault.jpg"] = 1;
+        Object.keys(o).forEach(function (k) { walk(o[k]); });
+      })(window.SITE);
+      var list = Object.keys(urls);
+      total = list.length + 2; done = 0;
+      list.forEach(function (u) { var i = new Image(); i.onload = i.onerror = step; if (/^https/.test(u)) i.crossOrigin = "anonymous"; i.src = u; });
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(step, step);
+      step(); /* the scripts, including the 3D camera, have run by now */
+    }
+    document.addEventListener("DOMContentLoaded", collect);
+    function open() {
+      var start = performance.now(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      root.classList.remove("loading"); root.classList.add("loaded");
+      dispatchEvent(new Event("site:ready"));
+      (function iris(t) { /* the screen opens like a camera aperture */
+        var k = Math.min(1, (t - start) / (still ? 200 : 650)), e = k * k * (3 - 2 * k);
+        if (still) ld.style.opacity = 1 - e;
+        else { var r = e * Math.hypot(innerWidth, innerHeight) / 2; var m = "radial-gradient(circle at 50% 50%, transparent " + r + "px, #000 " + (r + 2) + "px)"; ld.style.webkitMaskImage = ld.style.maskImage = m; ld.style.pointerEvents = "none"; }
+        if (k < 1) requestAnimationFrame(iris); else ld.remove();
+      })(start);
+    }
+    (function tick() {
+      var t = performance.now(), ready = document.readyState !== "loading" && total > 1 && done >= total;
+      var goal = t >= CAP || ready ? 100 : Math.min(96, Math.max(done / total * 100, t / CAP * 90));
+      shown = Math.min(goal, shown + Math.max(0.6, (goal - shown) * 0.12));
+      if (t >= CAP) shown = 100;
+      num.textContent = Math.round(shown); ring.style.strokeDashoffset = 565.5 * (1 - shown / 100);
+      if (!finished && shown >= 100 && (t >= MIN || t >= CAP)) { finished = true; open(); return; }
+      requestAnimationFrame(tick);
+    })();
+    /* if frames are paused (background tab) still let the visitor in */
+    setTimeout(function () { if (!finished) { finished = true; open(); } }, CAP + 600);
+  })();
+  </script>
   <a href="#films" class="sr-only">Skip to work</a>
   <div id="top"></div>
 
@@ -65,8 +142,21 @@
       </div>
     </section>
     <section class="lx-show" id="lxWork" aria-labelledby="lxWork-title">
+      <svg class="mv-ribbon" viewBox="0 0 1000 1600" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 120C240 -20 470 190 330 340S60 520 250 620 780 470 900 640 640 940 420 900 90 960 170 1120 700 1180 850 1300 760 1540 1080 1500"/></svg>
       <div class="container">
-        <h2 id="lxWork-title">Bold nights, honest moments, made cinematic.</h2>
+        <h2 id="lxWork-title" class="mv-head"><span>Bold nights,</span> <span>honest moments,</span> <span>made cinematic.</span></h2>
+      </div>
+      <div class="mo" id="mo">
+        <div class="mo-stage">
+          <a class="mo-panel" href="#stills" aria-label="Open the photo gallery">
+            <span class="mo-shots" aria-hidden="true"><img src="assets/detty-wizkid-4.jpg" alt=""><img src="assets/detty-uncle-waffles.jpg" alt=""><img src="assets/detty-leemckrazy-1.jpg" alt=""></span>
+          </a>
+          <span class="mo-word mo-a" aria-hidden="true">Through</span>
+          <span class="mo-word mo-b" aria-hidden="true">my lens</span>
+          <span class="mo-cta mono" aria-hidden="true">Open the gallery →</span>
+        </div>
+      </div>
+      <div class="container">
         <div class="lx-wall" id="lxWall"></div>
       </div>
     </section>
@@ -194,6 +284,7 @@
   <script src="intro3d.js" defer></script>
   <script src="fx.js" defer></script>
   <script src="season.js" defer></script>
+  <script src="motion.js" defer></script>
   <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5zM12 20.2a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3A9 9 0 1 1 12 20.2z"/></svg></a>
 </body>
 </html>
