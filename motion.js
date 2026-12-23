@@ -29,10 +29,24 @@
     return "polygon(" + top.concat(bottom).join(",") + ")";
   }
 
+  var cards = [];
+  function findCards() { cards = $$(".card-media, .lx-work span, .cr-spec-item img"); cards.forEach(function (c) { c.classList.add("deep"); }); }
+  function tilt(vw, vh) {
+    cards.forEach(function (c) {
+      var r = c.parentNode.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh + 40 || r.right < -40 || r.left > vw + 40) return;
+      var x = Math.max(-1, Math.min(1, (r.left + r.width / 2 - vw / 2) / (vw / 2))), y = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)));
+      c.style.transform = "perspective(800px) rotateY(" + (-x * 13).toFixed(2) + "deg) rotateX(" + (y * 11).toFixed(2) + "deg)";
+      c.style.setProperty("--lx", (x * 14).toFixed(1) + "px");
+    });
+  }
+  /* rails scroll sideways too, and their scroll events do not bubble */
+  document.addEventListener("scroll", function () { queue(); }, { passive: true, capture: true });
   var queued = false;
   function frame() {
     queued = false;
     var vh = innerHeight, vw = root.clientWidth;
+    tilt(vw, vh);
 
     lines.forEach(function (el, i) {
       var r = el.parentNode.getBoundingClientRect(), side = i % 2 ? 1 : -1;
@@ -73,8 +87,9 @@
   function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
-  addEventListener("site:ready", queue);
-  addEventListener("hashchange", function () { setTimeout(function () { findHeads(); queue(); }, 300); });
-  findHeads(); queue();
-  setTimeout(function () { findHeads(); queue(); }, 900);
+  addEventListener("site:ready", function () { findCards(); queue(); });
+  addEventListener("hashchange", function () { setTimeout(function () { findHeads(); findCards(); queue(); }, 300); });
+  findHeads(); findCards(); queue();
+  setTimeout(function () { findHeads(); findCards(); queue(); }, 900);
+  setTimeout(function () { findCards(); queue(); }, 3500);
 })();

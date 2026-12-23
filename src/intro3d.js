@@ -270,7 +270,30 @@ function start() {
   const SX = 0.36, SY = -0.22; /* screen centre */
   g = part("screen", [0, 0, -2.6]);
   g.add(box(2.24, 1.56, 0.13, 0.05, black(), SX, SY, -0.6), box(2.14, 1.46, 0.025, 0.012, M(0x08080a, 0.6, 0.12), SX, SY, -0.668));
-  const lcd = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  /* the screen dissolves between pictures: a slow push in, a soft wipe and a warm flare along its edge */
+  const U = { tA: { value: null }, tB: { value: null }, cA: { value: new THREE.Vector4(1, 1, 0, 0) }, cB: { value: new THREE.Vector4(1, 1, 0, 0) }, k: { value: 1 } };
+  const lcd = new THREE.ShaderMaterial({ uniforms: U, toneMapped: false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform sampler2D tA, tB; uniform vec4 cA, cB; uniform float k; varying vec2 vUv;
+      void main(){
+        float e = k * k * (3.0 - 2.0 * k);
+        vec2 c = vUv - 0.5;
+        vec3 a = texture2D(tA, (c * (1.0 - 0.14 * e) + 0.5) * cA.xy + cA.zw).rgb;
+        vec3 b = texture2D(tB, (c * (0.86 + 0.14 * e) + 0.5) * cB.xy + cB.zw).rgb;
+        float x = vUv.x + (vUv.y - 0.5) * 0.3;
+        float edge = e * 1.9 - 0.45;
+        vec3 col = mix(a, b, 1.0 - smoothstep(edge - 0.28, edge + 0.28, x));
+        col *= 1.0 - 0.3 * sin(e * 3.14159);
+        col += vec3(1.0, 0.62, 0.25) * exp(-pow((x - edge) * 6.0, 2.0)) * sin(e * 3.14159) * 0.55;
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }` });
+  const crop = (t, v) => v.set(t.repeat.x, t.repeat.y, t.offset.x, t.offset.y);
+  function show(t) {
+    if (t === U.tB.value) return;
+    U.tA.value = U.tB.value || t; crop(U.tA.value, U.cA.value);
+    U.tB.value = t; crop(t, U.cB.value); U.k.value = reduce ? 1 : 0;
+  }
   const lcdMesh = mesh(new THREE.PlaneGeometry(1.98, 1.32), lcd, SX, SY, -0.685); lcdMesh.rotation.y = Math.PI; g.add(lcdMesh);
   const loader = new THREE.TextureLoader();
   /* until a picture arrives (or if it cannot load) the screen shows its title */
@@ -287,6 +310,7 @@ function start() {
     }, undefined, () => backup && fill(c, k, backup));
   }
   CH.forEach((c, k) => fill(c, k, c.src));
+  show(shots[0]);
 
   g = part("screws", [0, 0, 0]);
   const screws = [];
@@ -297,6 +321,40 @@ function start() {
   /* the shell turns see-through while it is apart */
   const shellMats = [];
   shellGroups.forEach((s) => s.traverse((o) => { const m = o.material; if (m && !shellMats.includes(m)) { m.userData.clear = m.transparent; shellMats.push(m); } }));
+
+  /* ---------- the room the camera lives in ---------- */
+  const dot = paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+  const N = innerWidth < 700 ? 180 : 360, pos = new Float32Array(N * 3), fall = new Float32Array(N);
+  for (let k = 0; k < N; k++) { pos[k * 3] = (Math.random() - 0.5) * 22; pos[k * 3 + 1] = (Math.random() - 0.5) * 13; pos[k * 3 + 2] = 5 - Math.random() * 19; fall[k] = 0.25 + Math.random() * 0.7; }
+  const flakes = new THREE.BufferGeometry(); flakes.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const flakeMat = new THREE.PointsMaterial({ map: dot, transparent: true, depthWrite: false, size: 0.09, color: 0xffffff, opacity: 0.8 });
+  const cloud = new THREE.Points(flakes, flakeMat); cloud.frustumCulled = false; scene.add(cloud);
+  const floorTex = paint(1024, 1024, (g, W, H) => {
+    g.strokeStyle = "rgba(212,175,106,.55)"; g.lineWidth = 2;
+    for (let v = 0; v <= W; v += 64) { g.beginPath(); g.moveTo(v, 0); g.lineTo(v, H); g.moveTo(0, v); g.lineTo(W, v); g.stroke(); }
+    g.globalCompositeOperation = "destination-in";
+    const r = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W / 2); r.addColorStop(0, "rgba(0,0,0,.9)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  });
+  const flat = (w, h, map, opacity, y) => { const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, opacity }), 0, y, 0); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
+  const floor = flat(34, 34, floorTex, 0.55, -2.5);
+  const shadow = flat(7, 3.4, paint(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(0,0,0,.9)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); }), 0.85, -2.45);
+  const deep = document.createElement("div"); deep.className = "lx-deep"; deep.setAttribute("aria-hidden", "true"); deep.innerHTML = "<span>DAVYNE</span>";
+  stage.insertBefore(deep, stage.firstChild);
+  function room(dt, time, p, cx) {
+    const snow = document.documentElement.getAttribute("data-season") === "christmas";
+    flakeMat.color.set(snow ? 0xffffff : 0xe4c788); flakeMat.size = snow ? 0.11 : 0.06; flakeMat.opacity = snow ? 0.8 : 0.5;
+    if (!reduce) {
+      for (let k = 0; k < N; k++) {
+        let y = pos[k * 3 + 1] - fall[k] * dt * (snow ? 1 : 0.25);
+        if (y < -6.5) y = 6.5;
+        pos[k * 3 + 1] = y; pos[k * 3] += Math.sin(time / 1700 + k) * 0.12 * dt;
+      }
+      flakes.attributes.position.needsUpdate = true;
+    }
+    cloud.position.x = cx * 0.5;
+    floor.position.x = shadow.position.x = cx; floor.position.z = (p * 14) % 2.125; /* the floor runs toward you as you scroll */
+    deep.style.transform = "translate3d(" + (-mx * 46).toFixed(1) + "px," + (-my * 30 - p * 60).toFixed(1) + "px,0) scale(" + (1 + p * 0.35).toFixed(3) + ")";
+  }
 
   /* ---------- scroll ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -345,14 +403,12 @@ function start() {
     const i = p > FROM - 0.01 && p < OUT ? clamp(Math.floor((p - FROM) / span), 0, CH.length - 1) : -1;
     if (i !== chapter) {
       chapter = i;
-      if (i >= 0) { const c = CH[i]; $(".lx-num").textContent = String(i + 1).padStart(2, "0") + " / " + String(CH.length).padStart(2, "0") + " · " + c.tag; $(".lx-card h3").textContent = c.name; $(".lx-text").textContent = c.text; $(".lx-more").href = "#work/" + c.slug; lcd.map = shots[i]; lcd.needsUpdate = true; }
+      if (i >= 0) { const c = CH[i]; $(".lx-num").textContent = String(i + 1).padStart(2, "0") + " / " + String(CH.length).padStart(2, "0") + " · " + c.tag; $(".lx-card h3").textContent = c.name; $(".lx-text").textContent = c.text; $(".lx-more").href = "#work/" + c.slug; card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap"); }
       [...dots].forEach((d, k) => d.classList.toggle("on", k === i));
     }
     title.style.opacity = 1 - smooth(0.04, 0.13, p); title.style.visibility = p > 0.14 ? "hidden" : "visible";
     outro.classList.toggle("on", p > 0.95);
     bar.style.transform = "scaleX(" + p + ")";
-    if (i < 0 && lcd.map !== shots[0]) { lcd.map = shots[0]; lcd.needsUpdate = true; }
-    else if (i >= 0 && lcd.map !== shots[i]) { lcd.map = shots[i]; lcd.needsUpdate = true; }
 
     parts.forEach((q) => q.g.position.copy(q.explode).multiplyScalar(open));
     look += ((i >= 0 ? 1 : 0) - look) * (1 - Math.exp(-5 * dt));
@@ -367,6 +423,8 @@ function start() {
 
     /* the caption shows only while the screen faces the viewer */
     const facing = Math.cos(rig.rotation.y);
+    if (i < 0 || facing < -0.25) show(shots[Math.max(i, 0)]);
+    U.k.value = Math.min(1, U.k.value + dt / 1.15);
     card.classList.toggle("on", i >= 0 && facing < -0.6);
 
     /* framing: camera sits beside the card on wide screens, above it on phones */
@@ -380,6 +438,12 @@ function start() {
     const sx = wide ? 0 : -SX * look; /* centre the screen on phones */
     const cx = -0.55 * open * (1 - look) + sx - (wide ? 0 : 0.3 * intro); /* keep the separated parts centred */
     camera.position.set(cx, mix(0.2, wide ? 0 : SY), mix(dist + 1.4, 0.65 + near + (1 + facing) * 1.3) /* step back while the lens swings past */); camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
+    if (!reduce) {
+      const free = 1 - look * 0.75, drift = matchMedia("(hover: none)").matches ? Math.sin(time / 3400) * 0.22 : mx;
+      camera.position.x += drift * 1.7 * free; camera.position.y -= my * 0.9 * free;
+      camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
+    }
+    room(dt, time, p, cx);
     camera.userData.ox = (camera.userData.ox || 0) + (((wide && i >= 0 ? W * 0.19 : 0)) - (camera.userData.ox || 0)) * 0.08;
     const oy = (wide ? -H * (0.035 + intro * 0.11) : H * ((i >= 0 ? 0.12 : 0) - intro * 0.09)) + H * 0.13 * out;
     camera.setViewOffset(W, H, camera.userData.ox, oy, W, H);
@@ -387,6 +451,64 @@ function start() {
     renderer.render(scene, camera);
 
   }
+  backdrop();
+
+  /* ---------- the parts keep floating behind the rest of the site, all the way to the bottom ---------- */
+  function backdrop() {
+    const cv = document.createElement("canvas"); cv.className = "depth-bg"; cv.setAttribute("aria-hidden", "true");
+    /* copy the parts now, while the camera is still whole */
+    const models = parts.filter((q) => q.id !== "screws" && q.id !== "screen").map((q) => {
+      const c = q.g.clone(true); c.position.set(0, 0, 0);
+      const mid = new THREE.Box3().setFromObject(c).getCenter(new THREE.Vector3()); c.position.sub(mid);
+      const holder = new THREE.Group(); holder.add(c); return holder;
+    });
+    let r2, world, eye, items = [], shown = 0, last = 0, w = 0, h = 0;
+    function build() {
+      try { r2 = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return false; }
+      r2.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.toneMappingExposure = 1.5;
+      world = new THREE.Scene(); world.environment = new THREE.PMREMGenerator(r2).fromScene(new RoomEnvironment(), 0.04).texture;
+      const key = new THREE.DirectionalLight(0xfff1d8, 2.4); key.position.set(4, 6, 7);
+      const rim = new THREE.DirectionalLight(0xd4af6a, 2.2); rim.position.set(-6, 2, -4); world.add(key, rim);
+      eye = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      document.body.insertBefore(cv, document.body.firstChild);
+      const count = Math.round(models.length * 1.5);
+      for (let k = 0; k < count; k++) {
+        const holder = k < models.length ? models[k] : models[(k * 5) % models.length].clone(true);
+        world.add(holder);
+        items.push({ g: holder, side: k % 2 ? 1 : -1, at: (k + 0.3) / count, z: -((k * 7) % 11), spin: 0.6 + ((k * 3) % 5) * 0.22 });
+      }
+      return true;
+    }
+    function place() {
+      w = innerWidth; h = innerHeight; r2.setSize(w, h, false); eye.aspect = w / h; eye.updateProjectionMatrix();
+    }
+    const TRAVEL = 70, DIST = 11;
+    function loop(time) {
+      requestAnimationFrame(loop);
+      if (document.hidden || document.querySelector("dialog[open]") || time - last < 32) return;
+      const end = root.offsetTop + root.offsetHeight, fade = clamp((innerHeight - (end - scrollY)) / (innerHeight * 0.8), 0, 1);
+      if (fade <= 0) { if (shown) { cv.style.opacity = shown = 0; } return; }
+      if (!r2 && !build()) return;
+      last = time;
+      if (w !== innerWidth || Math.abs(h - innerHeight) > 90) place();
+      const rest = Math.max(1, document.documentElement.scrollHeight - innerHeight - end + innerHeight);
+      const p = clamp((scrollY - end + innerHeight) / rest, 0, 1), t = reduce ? 0 : time / 1000;
+      eye.position.set(reduce ? 0 : mx * 1.4, -p * TRAVEL - (reduce ? 0 : my * 0.8), DIST); eye.lookAt(0, -p * TRAVEL, -4);
+      const tan = Math.tan((eye.fov * Math.PI) / 360);
+      items.forEach((it, k) => {
+        const halfW = (DIST - it.z) * tan * eye.aspect;
+        const narrow = eye.aspect < 0.8;
+        it.g.position.set(it.side * halfW * (narrow ? 0.75 : 0.72) + Math.sin(t * 0.3 + k) * 0.25, -it.at * TRAVEL + Math.sin(t * 0.45 + k * 2) * 0.3, it.z);
+        it.g.scale.setScalar(narrow ? 0.7 : 1);
+        it.g.rotation.set(0.35 + Math.sin(t * 0.2 + k) * 0.25 + p * 2 * it.side, k + t * 0.14 * it.side + p * 9 * it.spin, Math.sin(k) * 0.3);
+      });
+      shown = fade * (document.documentElement.getAttribute("data-theme") === "light" ? 0.28 : 0.62);
+      cv.style.opacity = shown.toFixed(3);
+      r2.render(world, eye);
+    }
+    requestAnimationFrame(loop);
+  }
+
   /* build the shaders while the loading screen is up, without freezing its counter where the browser allows */
   let compiling = true;
   window.scene3d = renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compiling = false; });

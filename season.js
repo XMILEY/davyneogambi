@@ -5,7 +5,7 @@
   var root = document.documentElement;
   var forced = (location.search.match(/[?&]season=(christmas|newyear|none)/) || [])[1];
   var current, badge, sky, ctx, bits = [], raf = 0, last = 0;
-  var lastBoom = 0;
+  var lastBoom = 0, lastY = null;
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function now() { return new Date(Date.now() + 3 * 3600e3); } /* read with getUTC* */
@@ -31,8 +31,9 @@
 
   function size() { if (sky) { sky.width = innerWidth; sky.height = innerHeight; } }
   function flake(top) {
-    return { x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight,
-      r: 1 + Math.random() * 2.2, v: 25 + Math.random() * 40, p: Math.random() * 6.28, gold: Math.random() < 0.35 };
+    var z = Math.pow(Math.random(), 1.7); /* 0 far away, 1 close */
+    return { x: Math.random() * innerWidth, y: top ? -12 : Math.random() * innerHeight, z: z,
+      r: 0.7 + z * 4.2, v: 14 + z * 68, p: Math.random() * 6.28, gold: Math.random() < 0.3 };
   }
   function burst(x, y) {
     if (x === undefined) { x = innerWidth * (0.15 + Math.random() * 0.7); y = innerHeight * (0.12 + Math.random() * 0.35); }
@@ -55,13 +56,16 @@
     ctx.clearRect(0, 0, sky.width, sky.height);
     var light = root.getAttribute("data-theme") === "light";
     var gold = "#d4af6a", pale = light ? "#b8904a" : "#fff6dc";
+    var moved = scrollY - (lastY === null ? scrollY : lastY); lastY = scrollY;
     if (current === "newyear" && Math.random() < dt * 0.8) burst();
     for (var i = bits.length - 1; i >= 0; i--) {
       var b = bits[i];
       if (current === "christmas") {
         b.y += b.v * dt; b.p += dt; b.x += Math.sin(b.p) * 12 * dt;
-        if (b.y > sky.height + 10) b = bits[i] = flake(true);
-        ctx.globalAlpha = 0.7;
+        b.y -= moved * (0.05 + b.z * 0.4); /* near flakes slide past faster than far ones */
+        if (b.y > sky.height + 12) b = bits[i] = flake(true);
+        else if (b.y < -14) b.y += sky.height + 24;
+        ctx.globalAlpha = 0.35 + b.z * 0.5;
       } else {
         b.life -= dt; b.vy += 45 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= 0.985; b.vy *= 0.985;
         if (b.life <= 0) { bits.splice(i, 1); continue; }
@@ -86,11 +90,11 @@
     if (!badge) {
       badge = document.createElement("div"); badge.className = "season-badge"; document.body.appendChild(badge);
       sky = document.createElement("canvas"); sky.className = "season-sky"; sky.setAttribute("aria-hidden", "true");
-      document.body.appendChild(sky); ctx = sky.getContext("2d"); size(); addEventListener("resize", size);
+      document.body.appendChild(sky); /* behind the page: see .season-sky */ ctx = sky.getContext("2d"); size(); addEventListener("resize", size);
     }
     badge.textContent = greeting(season, d);
     if (still) return;
-    if (season === "christmas") for (var i = 0; i < (innerWidth < 700 ? 40 : 90); i++) bits.push(flake(false));
+    if (season === "christmas") for (var i = 0; i < (innerWidth < 700 ? 80 : 180); i++) bits.push(flake(false));
     raf = requestAnimationFrame(frame);
   }
 
