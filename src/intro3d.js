@@ -394,7 +394,7 @@ function start() {
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   });
   cv.addEventListener("pointermove", (e) => {
-    if (!drag) { if (e.pointerType === "mouse") cv.style.cursor = onShutter(e.clientX, e.clientY) ? "pointer" : "grab"; return; }
+    if (!drag) return; /* no pointer change over the shutter: the message is a hidden signature */
     if (e.pointerId !== drag.id) return;
     if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) { drag.moved = true; cv.style.cursor = "grabbing"; }
     if (drag.moved) { uy += (e.clientX - drag.x) * 0.011; ux += (e.clientY - drag.y) * 0.009; }
