@@ -632,10 +632,10 @@ html:not(.mv-on) .mv-ribbon{display:none}
 .lx-stage canvas{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .lx-love{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .lx-love>*{grid-area:1/1}
-.lx-love b{position:absolute;inset:0;background:#fff6dc;opacity:0;animation:love-flash .5s ease-out}
-.lx-heart{display:grid;justify-items:center;gap:14px;padding:0 24px;text-align:center;animation:love-pop .7s cubic-bezier(.34,1.56,.64,1) both,love-out .5s 3.6s forwards}
-.lx-heart svg{width:clamp(110px,22vw,180px);filter:drop-shadow(0 10px 34px rgba(212,175,106,.75))}
-.lx-heart p{margin:0;padding:12px 22px;border-radius:999px;background:rgba(10,10,13,.86);border:1px solid rgba(212,175,106,.5);color:#fbeecb;font:400 clamp(1rem,3.4vw,1.7rem)/1.3 var(--display)}
+.lx-love b{position:absolute;inset:0;background:#e9d5ff;opacity:0;animation:love-flash .5s ease-out}
+.lx-heart{display:grid;justify-items:center;gap:14px;padding:0 24px;text-align:center;animation:love-pop .7s cubic-bezier(.34,1.56,.64,1) both,love-out .5s 6.9s forwards}
+.lx-heart svg{width:clamp(110px,22vw,180px);filter:drop-shadow(0 10px 34px rgba(168,85,247,.8))}
+.lx-heart p{margin:0;max-width:min(36rem,100%);padding:16px 22px;border-radius:22px;background:rgba(10,10,13,.9);border:1px solid rgba(168,85,247,.6);color:#f3e8ff;font:600 clamp(.95rem,2.6vw,1.2rem)/1.7 var(--sans)}
 .lx-love i{position:absolute;width:var(--s);height:var(--s);animation:love-fly 1.6s cubic-bezier(.15,.8,.3,1) both}
 .lx-love i svg{width:100%;height:100%}
 @keyframes love-flash{from{opacity:.85}to{opacity:0}}

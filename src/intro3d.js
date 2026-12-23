@@ -367,8 +367,9 @@ function start() {
   const cv = $("canvas"), ray = new THREE.Raycaster();
   let uy = 0, ux = 0, drag = null;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  /* the buttons that count as the shutter: the two on top and the SHUTTER wheel at the back */
-  const keys = [[top, -1.45, 1.33, 0.2], [top, -0.82, 1.26, 0.06], [rear, -1.32, -0.36, -0.66]].map((k) => { const o = new THREE.Object3D(); o.position.set(k[1], k[2], k[3]); k[0].add(o); return o; });
+  /* only the top shutter button answers; the REC button next to it is noted so a tap on it is not mistaken for the shutter */
+  const mark = (x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); top.add(o); return o; };
+  const keys = [mark(-1.45, 1.33, 0.2)], recKey = mark(-0.82, 1.26, 0.06);
   const love = document.createElement("div"); love.className = "lx-love"; love.setAttribute("role", "status");
   stage.appendChild(love);
   let loveTimer = 0;
@@ -376,10 +377,10 @@ function start() {
     const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#lxg)" d="M12 21.2C5.4 16.4 2 12.9 2 8.8 2 5.8 4.3 3.5 7.2 3.5c1.9 0 3.7 1 4.8 2.7 1.1-1.7 2.9-2.7 4.8-2.7C19.7 3.5 22 5.8 22 8.8c0 4.1-3.4 7.6-10 12.4z"/></svg>';
     let bits = "";
     for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, d = 110 + Math.random() * 130; bits += '<i style="--x:' + (Math.cos(a) * d).toFixed(0) + "px;--y:" + (Math.sin(a) * d).toFixed(0) + "px;--s:" + (14 + Math.random() * 18).toFixed(0) + 'px">' + heart + "</i>"; }
-    love.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cc"/><stop offset=".45" stop-color="#e4c066"/><stop offset="1" stop-color="#a8823c"/></linearGradient></defs></svg><b></b>' +
-      bits + '<div class="lx-heart">' + heart + "<p>Much love from Diana to Davyne</p></div>";
+    love.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset=".45" stop-color="#a855f7"/><stop offset="1" stop-color="#6b21a8"/></linearGradient></defs></svg><b></b>' +
+      bits + '<div class="lx-heart">' + heart + "<p>Through my lens, forever yours. 😂❤️<br>Every moment captured is a memory treasured.<br>Much love from Diana to Davyne. 🥹💕</p></div>";
     love.classList.remove("on"); void love.offsetWidth; love.classList.add("on");
-    clearTimeout(loveTimer); loveTimer = setTimeout(() => { love.classList.remove("on"); love.innerHTML = ""; }, 4200);
+    clearTimeout(loveTimer); loveTimer = setTimeout(() => { love.classList.remove("on"); love.innerHTML = ""; }, 7500);
   }
   function onShutter(x, y) {
     const r = cv.getBoundingClientRect(), v = new THREE.Vector3(), from = new THREE.Vector3();
@@ -389,7 +390,9 @@ function start() {
       const far = from.distanceTo(v), dir = v.clone().sub(from).normalize();
       const px = (r.height / 2 / Math.tan((camera.fov * Math.PI) / 360)) / far; /* pixels per unit at the button */
       v.project(camera);
-      if (Math.hypot(r.left + (v.x + 1) / 2 * r.width - x, r.top + (1 - v.y) / 2 * r.height - y) > Math.max(30, px * 0.34)) return false;
+      const away = (q) => Math.hypot(r.left + (q.x + 1) / 2 * r.width - x, r.top + (1 - q.y) / 2 * r.height - y);
+      const near = away(v);
+      if (near > Math.max(24, px * 0.32) || near > away(recKey.getWorldPosition(new THREE.Vector3()).project(camera))) return false;
       ray.set(from, dir); /* not while the button is on the far side of the camera */
       const hit = ray.intersectObject(rig, true)[0];
       return !hit || hit.distance > far - 0.35;
