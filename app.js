@@ -28,11 +28,18 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
-  /* YouTube thumbnails: fall back to the standard size if no HD version exists */
-  document.addEventListener("error", function (e) {
+  /* YouTube thumbnails: many videos have no HD picture. YouTube then either fails or sends a tiny grey
+     120px placeholder that "loads" normally, so check both and step down to the standard size. */
+  function thumbFallback(e) {
     var t = e.target;
-    if (t && t.tagName === "IMG" && /i\.ytimg\.com\/vi\/[^/]+\/maxresdefault\.jpg/.test(t.src)) t.src = t.src.replace("maxresdefault", "hqdefault");
-  }, true);
+    if (!t || t.tagName !== "IMG") return;
+    var m = /i\.ytimg\.com\/vi\/([^/]+)\/(maxresdefault|hqdefault)\.jpg/.exec(t.src);
+    if (!m || (e.type === "load" && t.naturalWidth > 120)) return;
+    if (m[2] === "maxresdefault") t.src = t.src.replace("maxresdefault", "hqdefault");
+    else if (m[1] === "i4F08PXgDlM") t.src = "assets/cantata-show-director.jpg"; /* last resort: our own picture */
+  }
+  document.addEventListener("error", thumbFallback, true);
+  document.addEventListener("load", thumbFallback, true);
 
   var all = [];
   S.rails.forEach(function (r) { r.items.forEach(function (it) { it._rail = r; all.push(it); }); });
