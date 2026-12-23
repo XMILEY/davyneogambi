@@ -5,7 +5,8 @@
 
   /* ---------- placeholder poster art (used until you add real images) ---------- */
   function art(item, w, h) {
-    if (item.image) return item.image;
+    /* cards and other small pictures use the light copy in assets/sm */
+    if (item.image) return w && w <= 800 ? item.image.replace(/^assets\/([^/]+\.webp)$/, "assets/sm/$1") : item.image;
     if (item.youtube) return "https://i.ytimg.com/vi/" + item.youtube + "/maxresdefault.jpg";
     var c = item.colors || ["#444", "#111"];
     var fg = item.dark ? "#111" : "#fff";
@@ -33,6 +34,7 @@
   function thumbFallback(e) {
     var t = e.target;
     if (!t || t.tagName !== "IMG") return;
+    if (e.type === "error" && t.src.indexOf("/assets/sm/") > -1) { t.src = t.src.replace("/assets/sm/", "/assets/"); return; }
     var m = /i\.ytimg\.com\/vi\/([^/]+)\/(maxresdefault|hqdefault)\.jpg/.exec(t.src);
     if (!m || (e.type === "load" && t.naturalWidth > 120)) return;
     if (m[2] === "maxresdefault") t.src = t.src.replace("maxresdefault", "hqdefault");
@@ -84,7 +86,7 @@
     var box = hero.querySelector(".hero-vid"); if (!box) return;
     if (vCleanup) vCleanup();
     var f = feats[i];
-    if (!f || !isFilm(f) || !f.youtube || f.image || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
+    if (!f || !isFilm(f) || !f.youtube || f.image || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || window.LITE || document.querySelector("dialog[open]")) return;
     /* a 3-second muted preview taken from the middle of the video, then back to the thumbnail */
     var timers = [], fr = null, sought = false, done = false;
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); }
@@ -247,7 +249,7 @@
   $("#about-title").textContent = A.eyebrow;
   $("#aboutOpener").innerHTML = A.opener.map(function (p) { return p[1] ? "<b" + (p[1] === "a" ? ' class="a"' : "") + ">" + esc(p[0]) + "</b>" : "<span>" + esc(p[0]) + "</span>"; }).join("");
   $("#aboutSign").textContent = S.name + " · " + S.city;
-  $("#portrait").innerHTML = (A.portrait ? '<img alt="' + esc(A.portraitAlt) + '" src="' + esc(A.portrait) + '">' : '<div class="portrait-ph"><span>Add your portrait<br><small>assets/portrait.jpg</small></span></div>') + "<figcaption>" + esc(S.roles.replace(/ · /g, " · ")) + "</figcaption>";
+  $("#portrait").innerHTML = (A.portrait ? '<img loading="lazy" decoding="async" alt="' + esc(A.portraitAlt) + '" src="' + esc(A.portrait) + '">' : '<div class="portrait-ph"><span>Add your portrait<br><small>assets/portrait.jpg</small></span></div>') + "<figcaption>" + esc(S.roles.replace(/ · /g, " · ")) + "</figcaption>";
   $("#chapters").innerHTML = A.chapters.map(function (c) { return '<article class="chapter"><span class="mono">' + esc(c.label) + "</span><h3>" + esc(c.title) + "</h3><p>" + esc(c.text) + "</p></article>"; }).join("");
 
   /* ---------- services ---------- */
@@ -311,7 +313,7 @@
   var C = S.creator;
   if (C && $("#creator")) {
     var igUrl = "https://instagram.com/" + S.instagram;
-    var portraitHtml = (A.portrait ? '<img alt="' + esc(A.portraitAlt) + '" src="' + esc(A.portrait) + '">' : '<div class="portrait-ph"><span>Add your portrait<br><small>assets/portrait.jpg</small></span></div>') + "<figcaption>" + esc(S.name + " · " + S.city) + "</figcaption>";
+    var portraitHtml = (A.portrait ? '<img loading="lazy" decoding="async" alt="' + esc(A.portraitAlt) + '" src="' + esc(A.portrait) + '">' : '<div class="portrait-ph"><span>Add your portrait<br><small>assets/portrait.jpg</small></span></div>') + "<figcaption>" + esc(S.name + " · " + S.city) + "</figcaption>";
     var cover = S.services.map(function (s, i) { return '<article class="service"><span class="mono">0' + (i + 1) + "</span><h3>" + esc(s.title) + "</h3><ul>" + s.list.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></article>"; }).join("");
     var rate = C.rate && C.rate.amount ? '<aside class="cr-rate"><span class="mono">' + esc(C.rate.label || "Starting rate") + "</span><b>" + esc(C.rate.amount) + "</b>" + (C.rate.per ? "<small>" + esc(C.rate.per) + "</small>" : "") + ((C.rate.includes || []).length ? "<ul>" + C.rate.includes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + '<a class="btn btn-amber" href="#creator-brief">Get a quote</a></aside>' : "";
     var spec = C.spec && (C.spec.items || []).length ? '<section class="cr-sec"><div class="container"><div class="eyebrow">' + esc(C.spec.eyebrow) + "</div><h2>" + esc(C.spec.heading) + "</h2>" + (C.spec.text ? "<p class=\"cr-lead\">" + esc(C.spec.text) + "</p>" : "") + '<div class="cr-spec">' + C.spec.items.map(function (it) {

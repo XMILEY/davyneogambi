@@ -17,11 +17,11 @@ function start() {
   const sol = all["sol-fest-2026-photos"];
   const CH = [
     film("detty-december-film"),
-    photo("assets/detty-wizkid-1.jpg"),
-    photo("assets/detty-uncle-waffles.jpg"),
+    photo("assets/detty-wizkid-1.webp"),
+    photo("assets/detty-uncle-waffles.webp"),
     film("terms-of-the-king"),
-    photo("assets/detty-azeezah-1.jpg"),
-    photo("assets/detty-leemckrazy-1.jpg"),
+    photo("assets/detty-azeezah-1.webp"),
+    photo("assets/detty-leemckrazy-1.webp"),
     film("most-wanted-highlight"),
     sol && { slug: sol.slug, name: sol.title, tag: "Photograph · " + sol.meta.split(" · ")[1], text: short(sol.story), src: sol.image },
     film("aflewo-2026"),
@@ -34,13 +34,14 @@ function start() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: $("canvas"), antialias: true, alpha: true }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: $("canvas"), antialias: !window.LITE, alpha: true, powerPreference: "high-performance" }); }
   catch (e) {
     root.classList.add("nogl");
     $(".lx-fallback").innerHTML = CH.map((c) => "<li><b>" + c.name + "</b><p>" + c.text + "</p></li>").join("");
     return;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  let ratio = Math.min(devicePixelRatio || 1, window.LITE ? 1 : 1.75), slow = 0, frames = 0;
+  renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene();
@@ -309,7 +310,13 @@ function start() {
       shots[k] = tx;
     }, undefined, () => backup && fill(c, k, backup));
   }
-  CH.forEach((c, k) => fill(c, k, c.src));
+  /* the first two pictures now, the rest once the site is open, so slow networks are not swamped */
+  const small = (u) => u.replace(/^assets\/([^/]+\.webp)$/, "assets/sm/$1");
+  const fillFrom = (a, b) => CH.slice(a, b).forEach((c, k) => fill(c, a + k, small(c.src)));
+  fillFrom(0, 2);
+  let rest = false;
+  const fillRest = () => { if (!rest) { rest = true; fillFrom(2); } };
+  addEventListener("site:ready", () => setTimeout(fillRest, 300), { once: true }); setTimeout(fillRest, 6000);
   show(shots[0]);
 
   g = part("screws", [0, 0, 0]);
@@ -324,7 +331,7 @@ function start() {
 
   /* ---------- the room the camera lives in ---------- */
   const dot = paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
-  const N = innerWidth < 700 ? 180 : 360, pos = new Float32Array(N * 3), fall = new Float32Array(N);
+  const N = window.LITE ? 90 : innerWidth < 700 ? 180 : 360, pos = new Float32Array(N * 3), fall = new Float32Array(N);
   for (let k = 0; k < N; k++) { pos[k * 3] = (Math.random() - 0.5) * 22; pos[k * 3 + 1] = (Math.random() - 0.5) * 13; pos[k * 3 + 2] = 5 - Math.random() * 19; fall[k] = 0.25 + Math.random() * 0.7; }
   const flakes = new THREE.BufferGeometry(); flakes.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const flakeMat = new THREE.PointsMaterial({ map: dot, transparent: true, depthWrite: false, size: 0.09, color: 0xffffff, opacity: 0.8 });
@@ -412,9 +419,13 @@ function start() {
   const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   /* scroll timeline: apart (0.05-0.14), shown off (to 0.22), back together (0.29), then the screen */
   const FROM = 0.29, OUT = 0.92, span = (OUT - FROM) / CH.length;
-  track.style.height = 420 + CH.length * 60 + "vh";
+  /* how much scrolling each stretch gets: the opening, each picture, the ending (in screen heights) */
+  const LEAD = 270, EACH = 92, TAIL = 80, ALL = LEAD + EACH * CH.length + TAIL;
+  const QA = LEAD / ALL, QB = 1 - TAIL / ALL;
+  const fromScroll = (q) => q < QA ? (q / QA) * FROM : q < QB ? FROM + ((q - QA) / (QB - QA)) * (OUT - FROM) : OUT + ((q - QB) / (1 - QB)) * (1 - OUT);
+  track.style.height = ALL + 100 + "vh";
   const yawKeys = [[0, -0.55], [0.14, -1.05], [0.22, -1.42]];
-  CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([FROM + span * (i + 0.12), y], [FROM + span * (i + 0.88), y]); });
+  CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([FROM + span * (i + 0.22), y], [FROM + span * (i + 0.78), y]); });
   yawKeys.push([1, Math.PI * 2 * (CH.length + 1) - 0.55]);
   function yawAt(p) {
     for (let i = 1; i < yawKeys.length; i++) if (p <= yawKeys[i][0]) { const a = yawKeys[i - 1], b = yawKeys[i]; return a[1] + (b[1] - a[1]) * smooth(a[0], b[0], p); }
@@ -424,7 +435,7 @@ function start() {
   function measure() {
     if (drag && !drag.moved) drag = null;
     const r = track.getBoundingClientRect(), total = track.offsetHeight - stage.offsetHeight;
-    target = clamp(-r.top / total, 0, 1);
+    target = fromScroll(clamp(-r.top / total, 0, 1));
   }
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H, false);
@@ -437,12 +448,12 @@ function start() {
 
   CH.forEach((c, i) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", c.name); b.title = c.name;
-    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (FROM + span * (i + 0.5)), behavior: reduce ? "auto" : "smooth" }));
+    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (QA + (QB - QA) * (i + 0.5) / CH.length), behavior: reduce ? "auto" : "smooth" }));
     $(".lx-dots").appendChild(b);
   });
   const dots = $(".lx-dots").children;
 
-  let prev = 0;
+  let prev = 0, spin = null;
   function frame(time) {
     requestAnimationFrame(frame);
     if (!visible || document.hidden || !W) return;
@@ -450,6 +461,8 @@ function start() {
     if (compiling && loading) return;
     if (prev && loading) return; /* one warm-up frame is enough behind the loading screen */
     const dt = Math.min((time - prev) / 1000, 0.25); prev = time;
+    /* if this device cannot keep up, draw fewer pixels so motion stays smooth */
+    if (!loading && dt < 0.2) { frames++; if (dt > 0.034) slow++; if (frames >= 90) { if (slow > 45 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } frames = slow = 0; } }
     cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-6 * dt));
     const p = cur, open = smooth(0.05, 0.14, p) * (1 - smooth(0.22, FROM, p));
     const i = p > FROM - 0.01 && p < OUT ? clamp(Math.floor((p - FROM) / span), 0, CH.length - 1) : -1;
@@ -460,7 +473,7 @@ function start() {
     }
     title.style.opacity = 1 - smooth(0.04, 0.13, p); title.style.visibility = p > 0.14 ? "hidden" : "visible";
     outro.classList.toggle("on", p > 0.95);
-    bar.style.transform = "scaleX(" + p + ")";
+    bar.style.transform = "scaleY(" + p + ")";
 
     parts.forEach((q) => q.g.position.copy(q.explode).multiplyScalar(open));
     look += ((i >= 0 ? 1 : 0) - look) * (1 - Math.exp(-5 * dt));
@@ -473,15 +486,20 @@ function start() {
     /* a hand-turned camera stays put until the page is scrolled on, then settles back into the story */
     if (!drag && Math.abs(target - cur) > 0.0015) { const back = Math.exp(-5 * dt); uy = wrap(uy) * back; ux = wrap(ux) * back; }
     const turned = Math.min(1, Math.hypot(wrap(uy), wrap(ux)));
-    const story = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.85));
+    /* the turn has a top speed, so a quick flick of the page does not whip the camera round */
+    const want = yawAt(p);
+    if (spin === null || reduce) spin = want;
+    else { const d = want - spin, top = Math.max(2.3, Math.abs(d) * 0.7) * dt; spin += clamp(d * (1 - Math.exp(-3.2 * dt)), -top, top); }
+    const arrived = i >= 0 && Math.round((spin / Math.PI - 1) / 2) === i; /* is this picture's turn the one in view? */
+    const story = spin + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.85));
     rig.rotation.y = story + uy;
     rig.rotation.x = ux + (0.16 + (reduce ? 0 : my * 0.14)) * (1 - look) + 0.03 * look;
 
     /* the caption shows only while the screen faces the viewer */
     const facing = Math.cos(story);
-    if (i < 0 || facing < -0.25) show(shots[Math.max(i, 0)]);
+    if (i < 0 || (arrived && facing < -0.25)) show(shots[Math.max(i, 0)]);
     U.k.value = Math.min(1, U.k.value + dt / 1.15);
-    card.classList.toggle("on", i >= 0 && facing < -0.6);
+    card.classList.toggle("on", arrived && facing < -0.6);
 
     /* framing: camera sits beside the card on wide screens, above it on phones */
     const wide = W > 860, half = Math.tan((camera.fov * Math.PI) / 360), intro = 1 - smooth(0.04, 0.14, p);
@@ -507,7 +525,7 @@ function start() {
     renderer.render(scene, camera);
 
   }
-  backdrop();
+  if (!window.LITE) backdrop();
 
   /* ---------- the parts keep floating behind the rest of the site, all the way to the bottom ---------- */
   function backdrop() {
@@ -563,6 +581,7 @@ function start() {
       r2.render(world, eye);
     }
     requestAnimationFrame(loop);
+    addEventListener("site:ready", () => setTimeout(() => { if (!r2 && build()) { place(); r2.compileAsync(world, eye).catch(() => {}); } }, 2500), { once: true });
   }
 
   /* build the shaders while the loading screen is up, without freezing its counter where the browser allows */
@@ -578,7 +597,7 @@ if (S) {
   if (wall) {
     const all = {}; S.rails.forEach((r) => r.items.forEach((it) => (all[it.slug] = it)));
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const img = (it) => it.image || (it.youtube ? "https://i.ytimg.com/vi/" + it.youtube + "/maxresdefault.jpg" : "");
+    const img = (it) => (it.image && it.image.replace(/^assets\/([^/]+\.webp)$/, "assets/sm/$1")) || (it.youtube ? "https://i.ytimg.com/vi/" + it.youtube + "/maxresdefault.jpg" : "");
     wall.innerHTML = ["detty-december-film", "sol-fest-2026-photos", "terms-of-the-king", "detty-december-photos", "wedding-film", "aflewo-2026"]
       .map((k) => all[k]).filter(Boolean)
       .map((it) => '<a class="lx-work" href="#work/' + esc(it.slug) + '"><span><img loading="lazy" alt="" src="' + esc(img(it)) + '"></span><small>' + esc(it.sub) + "</small><b>" + esc(it.title) + "</b></a>").join("");

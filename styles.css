@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .icon-btn:disabled{opacity:.3;cursor:default}
 
 /* nav */
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px)}
 .nav .container{display:flex;align-items:center;gap:28px;height:68px}
 .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800}
 .logo{width:50px;height:23px;display:inline-block;flex:none;background:currentColor;color:var(--fg);-webkit-mask:url(assets/logo-mark.png) center/contain no-repeat;mask:url(assets/logo-mark.png) center/contain no-repeat}
@@ -511,8 +511,6 @@ body.view-creator .wa-float:not([hidden]){display:grid}
 /* ---------- seasons (set by season.js) ---------- */
 [data-season="christmas"] body{background-image:radial-gradient(60% 40% at 0 0,rgba(22,92,62,.22),transparent 70%),radial-gradient(60% 40% at 100% 0,rgba(155,44,74,.22),transparent 70%)}
 [data-season="newyear"] body{background-image:radial-gradient(70% 45% at 50% 0,rgba(212,175,106,.2),transparent 70%)}
-[data-season="christmas"] .nav{border-bottom:2px solid;border-image:linear-gradient(90deg,#165c3e,#d4af6a,#9b2c4a,#d4af6a,#165c3e) 1}
-[data-season="newyear"] .nav{border-bottom:2px solid;border-image:linear-gradient(90deg,transparent,#d4af6a,#fff3cc,#d4af6a,transparent) 1}
 .season-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .season-badge{position:fixed;left:16px;bottom:16px;z-index:46;pointer-events:none;padding:9px 16px;border-radius:999px;font:700 .82rem var(--sans);color:#17120a;background:linear-gradient(135deg,#ecd9a8,#d4af6a 50%,#b8904a);box-shadow:var(--shadow)}
 [data-season="none"] .season-badge,[data-season="none"] .season-sky{display:none}
@@ -540,8 +538,8 @@ body.view-creator .wa-float:not([hidden]){display:grid}
 .lx-dots button{width:8px;height:8px;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.28);transition:height .3s,background .3s}
 .lx-dots button.on{height:26px;background:#d4af6a}
 .lx-skip{position:absolute;right:20px;bottom:22px;color:#c4bdaf;text-decoration:none;font-size:.66rem}
-.lx-prog{position:absolute;left:0;right:0;bottom:0;height:3px}
-.lx-prog i{display:block;height:100%;background:linear-gradient(90deg,#9b2c4a,#d4af6a);transform-origin:left;transform:scaleX(0)}
+.lx-prog{position:absolute;right:9px;top:44%;translate:0 -50%;width:3px;height:84px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.16)}
+.lx-prog i{display:block;width:100%;height:100%;background:linear-gradient(#9b2c4a,#d4af6a);transform-origin:top;transform:scaleY(0)}
 .lx-fallback{display:none}
 .lx.nogl .lx-track{height:auto}
 .lx.nogl .lx-stage{position:static;height:auto;padding:110px 24px 50px}
@@ -632,8 +630,6 @@ html:not(.mv-on) .mv-ribbon{display:none}
 
 /* ===== hand-turned camera and the shutter message ===== */
 .lx-stage canvas{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.lx-title .lx-hint{margin-top:14px;font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#d4af6a}
-.lx.nogl .lx-hint{display:none}
 .lx-love{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .lx-love>*{grid-area:1/1}
 .lx-love b{position:absolute;inset:0;background:#fff6dc;opacity:0;animation:love-flash .5s ease-out}

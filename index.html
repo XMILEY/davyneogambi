@@ -63,25 +63,20 @@
   </div>
   <script>
   /* Loading screen. Counts what the site needs (fonts, pictures, the 3D camera) and opens when it is in,
-     normally after about 3 seconds and never much past 4. Anything still on its way keeps loading behind the page. */
+     normally after about 2 seconds and never much past 4. Anything still on its way keeps loading behind the page. */
   (function () {
     var root = document.documentElement, ld = document.getElementById("ld");
     var num = document.getElementById("ldNum"), ring = document.getElementById("ldRing");
-    var CAP = 4200, MIN = 3000, done = 0, total = 1, shown = 0, finished = false;
+    var CAP = 4200, MIN = 1600, done = 0, total = 1, shown = 0, finished = false;
     root.classList.add("loading");
+    var net = navigator.connection || {};
+    window.LITE = !!(net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || "") || (navigator.deviceMemory && navigator.deviceMemory <= 2));
     function step() { done++; }
     function collect() {
-      var urls = {}, seen = new Set(); /* the content list links back to itself */
-      (function walk(o) {
-        if (typeof o === "string") { if (/^assets\/.+\.(jpe?g|png|webp)$/i.test(o)) urls[o] = 1; return; }
-        if (!o || typeof o !== "object" || seen.has(o)) return;
-        seen.add(o);
-        if (typeof o.youtube === "string" && !o.image) urls["https://i.ytimg.com/vi/" + o.youtube + "/maxresdefault.jpg"] = 1;
-        Object.keys(o).forEach(function (k) { walk(o[k]); });
-      })(window.SITE);
-      var list = Object.keys(urls);
+      /* only what is on screen first; everything else arrives as you reach it */
+      var list = ["assets/logo-mark.png", "assets/sm/detty-wizkid-1.webp", "assets/sm/detty-uncle-waffles.webp"];
       total = list.length + 3; done = 0;
-      list.forEach(function (u) { var i = new Image(); i.onload = i.onerror = step; if (/^https/.test(u)) i.crossOrigin = "anonymous"; i.src = u; });
+      list.forEach(function (u) { var i = new Image(); i.onload = i.onerror = step; i.src = u; });
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(step, step);
       step(); /* the scripts have run by now */
       (window.scene3d || Promise.resolve()).then(step, step); /* 3D camera ready */
@@ -131,7 +126,6 @@
           <div class="lx-title">
             <h1>Stories, brought to life.</h1>
             <p>Davyne Ogambi · Filmmaker &amp; photographer, Nairobi</p>
-            <span class="lx-hint">Drag the camera to turn it</span>
             <span class="lx-scroll">Scroll to see the work ↓</span>
           </div>
           <aside class="lx-card" aria-live="polite"><span class="mono lx-num"></span><h3></h3><p class="lx-text"></p><a class="lx-more" href="#films">See the full story →</a></aside>
@@ -151,7 +145,7 @@
       <div class="mo" id="mo">
         <div class="mo-stage">
           <a class="mo-panel" href="#stills" aria-label="Open the photo gallery">
-            <span class="mo-shots" aria-hidden="true"><img src="assets/detty-wizkid-4.jpg" alt=""><img src="assets/detty-uncle-waffles.jpg" alt=""><img src="assets/detty-leemckrazy-1.jpg" alt=""></span>
+            <span class="mo-shots" aria-hidden="true"><img src="assets/sm/detty-wizkid-4.webp" alt="" loading="lazy" decoding="async"><img src="assets/sm/detty-uncle-waffles.webp" alt="" loading="lazy" decoding="async"><img src="assets/sm/detty-leemckrazy-1.webp" alt="" loading="lazy" decoding="async"></span>
           </a>
           <span class="mo-word mo-a" aria-hidden="true">Through</span>
           <span class="mo-word mo-b" aria-hidden="true">my lens</span>

@@ -94,7 +94,7 @@
     }
     badge.textContent = greeting(season, d);
     if (still) return;
-    if (season === "christmas") for (var i = 0; i < (innerWidth < 700 ? 80 : 180); i++) bits.push(flake(false));
+    if (season === "christmas") for (var i = 0; i < (window.LITE ? 36 : innerWidth < 700 ? 80 : 180); i++) bits.push(flake(false));
     raf = requestAnimationFrame(frame);
   }
 
