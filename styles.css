@@ -603,3 +603,7 @@ html:not(.mv-on) .mv-ribbon{display:none}
 .lx-title p{transition-delay:.12s}
 .lx-title .lx-scroll{transition-delay:.3s}
 @media (max-width:700px){.mo{height:200vh}.mo-panel{height:52svh;padding:8px}.mo-shots{gap:6px}.mo-a{top:24%}.mo-b{bottom:22%}.mo-cta{bottom:14%}}
+.m-poster{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.m-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.m-poster span{position:absolute;right:4%;bottom:7%;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;padding-left:4px;font-size:1.2rem;background:rgba(248,241,223,.94);color:#4a1024;box-shadow:0 8px 26px rgba(0,0,0,.45);transition:scale .2s}
+.m-poster:hover span{scale:1.1}

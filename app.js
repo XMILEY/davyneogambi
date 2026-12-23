@@ -84,7 +84,7 @@
     var box = hero.querySelector(".hero-vid"); if (!box) return;
     if (vCleanup) vCleanup();
     var f = feats[i];
-    if (!f || !isFilm(f) || !f.youtube || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
+    if (!f || !isFilm(f) || !f.youtube || f.image || matchMedia("(hover: none), (pointer: coarse), (max-width: 800px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector("dialog[open]")) return;
     /* a 3-second muted preview taken from the middle of the video, then back to the thumbnail */
     var timers = [], fr = null, sought = false, done = false;
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); }
@@ -393,6 +393,9 @@
   }
 
   /* ---------- project modal (#work/slug) ---------- */
+  function ytFrame(it) {
+    return '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
+  }
   var modal = $("#modal");
   function openWork(slug) {
     var it = bySlug(slug); if (!it) return;
@@ -401,8 +404,12 @@
     media.classList.toggle("is-reel", !!it.instagram);
     if (it.instagram) {
       media.innerHTML = '<iframe class="ig-embed" src="https://www.instagram.com/reel/' + esc(it.instagram) + '/embed" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no" title="' + esc(it.title) + '"></iframe>';
+    } else if (isFilm(it) && it.youtube && it.image) {
+      /* our own picture covers the player; YouTube loads only when it is pressed */
+      media.innerHTML = '<button type="button" class="m-poster" aria-label="Play ' + esc(it.title) + '"><img alt="" src="' + esc(it.image) + '"><span aria-hidden="true">▶</span></button>';
+      media.firstChild.addEventListener("click", function () { media.innerHTML = ytFrame(it); });
     } else if (isFilm(it) && it.youtube) {
-      media.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(it.youtube) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(it.title) + '"></iframe>';
+      media.innerHTML = ytFrame(it);
     } else if (it.images && it.images.length) {
       buildSlides(media, it.images);
     } else {
