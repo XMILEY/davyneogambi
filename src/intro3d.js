@@ -42,137 +42,236 @@ function start() {
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  const key = new THREE.DirectionalLight(0xfff1d6, 2.2); key.position.set(4, 6, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xd4af6a, 3); rim.position.set(-6, 2, -5); scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0x9b2c4a, 2); rim2.position.set(6, -3, -3); scene.add(rim2);
+  /* soft studio lighting: key, fill, and two edge lights that keep a hint of the site colours */
+  const light = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y, z); scene.add(l); };
+  light(0xfff6e8, 2.6, 4, 6, 7); light(0xdfe8ff, 0.9, -6, 1, 4); light(0xf2dcb0, 2.2, -6, 3, -5); light(0xb8697f, 0.9, 6, -3, -3);
+  light(0xffffff, 1.1, -2, 5, -6);
 
   /* ---------- materials and painted textures ---------- */
   const M = (color, metalness, roughness, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, metalness, roughness }, extra));
-  const black = () => M(0x17171a, 0.45, 0.52), satin = () => M(0x26262b, 0.7, 0.34), rubber = () => M(0x101012, 0.05, 0.9),
-        steel = () => M(0xb9bcc2, 1, 0.24), gold = () => M(0xd4af6a, 1, 0.28), copper = () => M(0xc8742f, 0.9, 0.35);
-  const glass = () => new THREE.MeshPhysicalMaterial({ color: 0x9fb8d8, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.34, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, envMapIntensity: 2.4, depthWrite: false });
-  function paint(w, h, fn) {
-    const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  function canvas(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; }
+  function paint(w, h, fn) { const t = new THREE.CanvasTexture(canvas(w, h, fn)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  /* grain for bump maps: fine paint speckle and pebbled leather */
+  function grain(n, rMin, rMax, rx, ry) {
+    const t = new THREE.CanvasTexture(canvas(256, 256, (g, W, H) => {
+      g.fillStyle = "#808080"; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < n; i++) { const x = Math.random() * W, y = Math.random() * H, r = rMin + Math.random() * (rMax - rMin), l = Math.random() < 0.5 ? 40 : 215;
+        const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + l + "," + l + "," + l + ",.9)"); gr.addColorStop(1, "rgba(" + l + "," + l + "," + l + ",0)");
+        g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    }));
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t;
   }
-  const label = (text, w, h, size, color) => new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ transparent: true, map: paint(512, Math.round(512 * h / w), (g, W, H) => {
-      g.fillStyle = color || "#e9e2d0"; g.font = "800 " + size + "px Manrope, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, H / 2); }) }));
-  const pcb = () => M(0xffffff, 0.35, 0.5, { map: paint(512, 384, (g, W, H) => {
-    g.fillStyle = "#0e4a33"; g.fillRect(0, 0, W, H); g.strokeStyle = "#3fae78"; g.lineWidth = 2;
-    for (let i = 0; i < 70; i++) { let x = Math.random() * W, y = Math.random() * H; g.beginPath(); g.moveTo(x, y); x += (Math.random() - 0.5) * 160; g.lineTo(x, y); g.lineTo(x + 20, y + 20); g.stroke(); }
-    g.fillStyle = "#d4af6a"; for (let i = 0; i < 160; i++) g.fillRect(Math.random() * W, Math.random() * H, 6, 6); }) });
+  const speckle = grain(2600, 1, 2.6, 2, 2), leather = grain(900, 3, 7, 2, 3);
+  const magnesium = () => M(0x3a3b3f, 0.62, 0.52, { bumpMap: speckle, bumpScale: 0.6 });
+  const black = () => M(0x151517, 0.4, 0.5, { bumpMap: speckle, bumpScale: 0.35 }), satin = () => M(0x232327, 0.75, 0.32),
+        rubber = () => M(0x111113, 0.05, 0.78), grip = () => M(0x121214, 0.12, 0.66, { bumpMap: leather, bumpScale: 3 }),
+        steel = () => M(0xc3c6cc, 1, 0.22), brushed = () => M(0x9a9ea6, 1, 0.38), gold = () => M(0xd9b36a, 1, 0.26),
+        copper = () => M(0xc07435, 1, 0.34), red = () => M(0xa5101c, 0.35, 0.3), hole = () => M(0x050506, 0.2, 0.9);
+  const glass = () => new THREE.MeshPhysicalMaterial({ color: 0x1c2a40, metalness: 0.25, roughness: 0.025, transparent: true, opacity: 0.42, clearcoat: 1, clearcoatRoughness: 0.02,
+    iridescence: 0.85, iridescenceIOR: 1.55, iridescenceThicknessRange: [180, 520], envMapIntensity: 3.2, depthWrite: false });
+  /* crisp printed lettering */
+  const label = (text, w, h, color) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+    map: paint(512, Math.max(32, Math.round(512 * h / w)), (g, W, H) => { g.fillStyle = color || "#d9d6cf"; g.font = "800 " + Math.round(H * 0.82) + "px Manrope, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, H / 2 + H * 0.04, W * 0.97); }) }));
+  const pcb = () => M(0xffffff, 0.4, 0.42, { map: paint(1024, 640, (g, W, H) => {
+    g.fillStyle = "#0b3b2a"; g.fillRect(0, 0, W, H); g.strokeStyle = "#2c8a62"; g.lineWidth = 2;
+    for (let i = 0; i < 190; i++) { let x = Math.random() * W, y = Math.random() * H; g.beginPath(); g.moveTo(x, y); x += (Math.random() - 0.5) * 220; g.lineTo(x, y); const d = (Math.random() - 0.5) * 60; g.lineTo(x + d, y + Math.abs(d)); g.stroke(); }
+    g.fillStyle = "#cdae6c"; for (let i = 0; i < 420; i++) { g.beginPath(); g.arc(Math.random() * W, Math.random() * H, 2.5, 0, 7); g.fill(); }
+    g.fillStyle = "rgba(255,255,255,.55)"; g.font = "14px monospace"; for (let i = 0; i < 60; i++) g.fillText((i % 2 ? "C" : "R") + (100 + i), Math.random() * W, Math.random() * H); }) });
 
   /* ---------- geometry helpers ---------- */
   const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); return m; };
-  const box = (w, h, d, r, mat, x, y, z) => mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat, x, y, z);
-  /* cylinder / tube along the lens axis (z) */
+  const box = (w, h, d, r, mat, x, y, z) => mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat, x, y, z);
+  /* cylinder along the lens axis (z), and along the vertical (y) */
   const cyl = (r, len, mat, x, y, z, seg) => { const m = mesh(new THREE.CylinderGeometry(r, r, len, seg || 56), mat, x, y, z); m.rotation.x = Math.PI / 2; return m; };
+  const post = (r, len, mat, x, y, z, seg) => mesh(new THREE.CylinderGeometry(r, r, len, seg || 48), mat, x, y, z);
   const tube = (ro, ri, len, mat, z) => {
-    const pts = [[ri, -len / 2], [ro - 0.03, -len / 2], [ro, -len / 2 + 0.03], [ro, len / 2 - 0.03], [ro - 0.03, len / 2], [ri, len / 2], [ri, -len / 2]].map((p) => new THREE.Vector2(p[0], p[1]));
-    const m = mesh(new THREE.LatheGeometry(pts, 72), mat, 0, 0, z); m.rotation.x = Math.PI / 2; return m;
+    const pts = [[ri, -len / 2], [ro - 0.025, -len / 2], [ro, -len / 2 + 0.025], [ro, len / 2 - 0.025], [ro - 0.025, len / 2], [ri, len / 2], [ri, -len / 2]].map((p) => new THREE.Vector2(p[0], p[1]));
+    const m = mesh(new THREE.LatheGeometry(pts, 96), mat, 0, 0, z); m.rotation.x = Math.PI / 2; return m;
   };
-  const torus = (r, t, mat, x, y, z) => mesh(new THREE.TorusGeometry(r, t, 14, 80), mat, x, y, z);
-  const knurl = (group, r, len, n, mat, z) => {
-    const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 0.035, len), mat, n), o = new THREE.Object3D();
+  const torus = (r, t, mat, x, y, z) => mesh(new THREE.TorusGeometry(r, t, 14, 96), mat, x, y, z);
+  /* grip ribs around a ring */
+  const knurl = (group, r, len, n, mat, z, w) => {
+    const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(w || 0.032, 0.03, len), mat, n), o = new THREE.Object3D();
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; o.position.set(Math.cos(a) * r, Math.sin(a) * r, z); o.rotation.z = a + Math.PI / 2; o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
     group.add(inst);
   };
-  const lensDisc = (r, bulge, z) => { const m = mesh(new THREE.SphereGeometry(r, 64, 32), glass(), 0, 0, z); m.scale.z = bulge; return m; };
+  /* printing wrapped round a barrel */
+  const band = (r, len, words, z, color) => {
+    const m = mesh(new THREE.CylinderGeometry(r, r, len, 96, 1, true), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+      map: paint(2048, 64, (g, W, H) => { g.fillStyle = color || "#e6e2d8"; g.font = "800 40px Manrope, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; words.forEach((t, i) => g.fillText(t, (i + 0.5) * W / words.length, H / 2)); }) }), 0, 0, z);
+    m.rotation.x = Math.PI / 2; return m;
+  };
+  /* a real lens element: two curved faces and a ground edge */
+  const element = (R, front, back, edge, z) => {
+    const pts = [], n = 28;
+    for (let i = 0; i <= n; i++) { const r = R * i / n; pts.push(new THREE.Vector2(r, -edge / 2 - back * (1 - (r / R) ** 2))); }
+    for (let i = n; i >= 0; i--) { const r = R * i / n; pts.push(new THREE.Vector2(r, edge / 2 + front * (1 - (r / R) ** 2))); }
+    const m = mesh(new THREE.LatheGeometry(pts, 96), glass(), 0, 0, z); m.rotation.x = Math.PI / 2; return m;
+  };
+  const screwHead = (r) => { const g = new THREE.Group(); g.add(cyl(r, 0.035, steel(), 0, 0, 0, 24), mesh(new THREE.BoxGeometry(r * 1.2, r * 0.26, 0.012), hole(), 0, 0, 0.022), mesh(new THREE.BoxGeometry(r * 0.26, r * 1.2, 0.012), hole(), 0, 0, 0.022)); return g; };
 
-  /* ---------- the camera ---------- */
+  /* ---------- the camera: a compact cinema body with a standard zoom ---------- */
   const rig = new THREE.Group(); scene.add(rig);
-  const parts = [];
-  function part(id, explode, center) {
+  const parts = [], shellGroups = [];
+  function part(id, explode, shell) {
     const g = new THREE.Group(); rig.add(g);
-    const p = { id, g, explode: new THREE.Vector3(...explode), center: new THREE.Vector3(...center), hot: 0 };
-    parts.push(p); return g;
+    parts.push({ id, g, explode: new THREE.Vector3(...explode) }); if (shell) shellGroups.push(g); return g;
   }
   const LY = -0.12; /* lens axis height */
-  const lensPart = (id, ez, z) => { const g = part(id, [0, 0, ez], [0, LY, z]); const inner = new THREE.Group(); inner.position.y = LY; g.add(inner); return inner; };
+  const lensPart = (id, ez, ex) => { const g = part(id, [ex || 0, 0, ez]); const inner = new THREE.Group(); inner.position.y = LY; g.add(inner); return inner; };
 
-  let g = lensPart("hood", 3.7, 2.45);
-  g.add(tube(1.0, 0.8, 0.26, black(), 2.45), torus(0.9, 0.022, gold(), 0, 0, 2.585));
-  const nameRing = label("DO CINE  24mm  1:1.4", 1.2, 0.14, 40); nameRing.position.set(0, 0.89, 2.585); g.add(nameRing);
-  g = lensPart("front", 2.9, 2.28);
-  g.add(lensDisc(0.76, 0.26, 2.24), torus(0.78, 0.05, black(), 0, 0, 2.24));
-  g = lensPart("focus", 2.05, 1.85);
-  g.add(tube(1.02, 0.86, 0.62, rubber(), 1.86)); knurl(g, 1.03, 0.5, 90, rubber(), 1.86);
-  g.add(torus(1.02, 0.018, gold(), 0, 0, 2.17));
-  g = lensPart("group", 1.4, 1.6);
-  g.add(lensDisc(0.66, 0.2, 1.72), lensDisc(0.56, 0.14, 1.45), torus(0.68, 0.035, satin(), 0, 0, 1.72), torus(0.58, 0.035, satin(), 0, 0, 1.45));
-  g = lensPart("aperture", 0.75, 1.28);
-  g.add(tube(0.82, 0.68, 0.1, satin(), 1.28));
+  /* filter ring and hood */
+  let g = lensPart("hood", 3.9);
+  g.add(tube(1.02, 0.86, 0.22, black(), 2.47), torus(0.9, 0.012, satin(), 0, 0, 2.58), torus(0.87, 0.008, satin(), 0, 0, 2.585), band(1.022, 0.1, ["DO CINE", "24-70", "1:2.8", "Ø82", "DO CINE", "24-70", "1:2.8", "Ø82"], 2.47));
+  g = lensPart("front", 3.15);
+  g.add(element(0.8, 0.2, 0.03, 0.05, 2.25), tube(0.86, 0.79, 0.1, satin(), 2.25));
+  /* focus ring and its motor */
+  g = lensPart("focus", 2.45);
+  g.add(tube(1.0, 0.88, 0.5, black(), 1.92)); knurl(g, 1.005, 0.42, 132, rubber(), 1.92, 0.026);
+  g = lensPart("group", 1.85);
+  g.add(element(0.68, 0.11, -0.04, 0.06, 1.76), element(0.6, -0.04, 0.1, 0.08, 1.58), element(0.52, 0.07, 0.07, 0.04, 1.42), tube(0.74, 0.68, 0.07, brushed(), 1.76), tube(0.66, 0.6, 0.07, brushed(), 1.58), tube(0.58, 0.52, 0.06, brushed(), 1.42));
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; g.add(cyl(0.022, 0.5, steel(), Math.cos(a) * 0.76, Math.sin(a) * 0.76, 1.6, 12)); }
+  g = lensPart("motor", 1.3);
+  g.add(tube(0.82, 0.7, 0.1, black(), 1.33));
+  for (let i = 0; i < 26; i++) g.add(torus(0.76, 0.011, copper(), 0, 0, 1.18 + i * 0.0052));
+  g.add(box(0.34, 0.2, 0.2, 0.03, brushed(), 0.58, 0.58, 1.27), cyl(0.07, 0.12, gold(), 0.58, 0.58, 1.43, 20));
+  /* aperture: eleven blades */
+  g = lensPart("aperture", 0.8);
+  g.add(tube(0.84, 0.66, 0.08, satin(), 1.1)); knurl(g, 0.845, 0.05, 60, black(), 1.1, 0.03);
   const blades = [];
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2, sh = new THREE.Shape();
-    sh.moveTo(0, 0); sh.quadraticCurveTo(0.34, 0.06, 0.55, 0.36); sh.lineTo(0.14, 0.44); sh.quadraticCurveTo(0.02, 0.24, 0, 0);
-    const pivot = new THREE.Group(); pivot.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.68, 1.29 + i * 0.004);
-    const b = mesh(new THREE.ShapeGeometry(sh), M(0x2b2b31, 0.9, 0.3, { side: THREE.DoubleSide }));
-    pivot.add(b); pivot.userData.a = a; g.add(pivot); blades.push(pivot);
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2, sh = new THREE.Shape();
+    sh.moveTo(0, 0); sh.quadraticCurveTo(0.34, 0.04, 0.55, 0.34); sh.lineTo(0.16, 0.44); sh.quadraticCurveTo(0.02, 0.24, 0, 0);
+    const pivot = new THREE.Group(); pivot.position.set(Math.cos(a) * 0.67, Math.sin(a) * 0.67, 1.14 + i * 0.003);
+    pivot.add(mesh(new THREE.ShapeGeometry(sh), M(0x1f2025, 0.95, 0.34, { side: THREE.DoubleSide })), post(0.018, 0.02, steel(), 0, 0, 0, 8));
+    pivot.userData.a = a; g.add(pivot); blades.push(pivot);
   }
-  g = lensPart("barrel", 0.3, 0.95);
-  g.add(tube(0.95, 0.74, 0.55, black(), 0.98), torus(0.96, 0.028, copper(), 0, 0, 0.72));
-  const marks = label("0.25   0.4   0.7   1.5   ∞", 1.1, 0.12, 36, "#d4af6a"); marks.position.set(0, 0.955, 1.02); marks.rotation.x = -Math.PI / 2; g.add(marks);
-  g = lensPart("mount", -0.02, 0.66);
-  g.add(tube(1.03, 0.84, 0.09, steel(), 0.66), torus(1.05, 0.02, copper(), 0, 0, 0.64));
-  for (let i = 0; i < 10; i++) g.add(mesh(new THREE.BoxGeometry(0.05, 0.05, 0.03), gold(), Math.cos(3.9 + i * 0.09) * 0.89, Math.sin(3.9 + i * 0.09) * 0.89, 0.72));
+  /* lens electronics: ring board with flex cable */
+  g = lensPart("ring", 0.45);
+  const rb = mesh(new THREE.RingGeometry(0.5, 0.84, 72, 1, 0.35, 5.6), pcb(), 0, 0, 0.9); rb.material.side = THREE.DoubleSide; g.add(rb);
+  for (let i = 0; i < 34; i++) { const a = 0.45 + i * 0.16, r = i % 2 ? 0.6 : 0.73; const c = box(0.09, 0.06, 0.035, 0.008, i % 5 ? black() : gold(), Math.cos(a) * r, Math.sin(a) * r, 0.93); c.rotation.z = a; g.add(c); }
+  g.add(box(0.16, 0.22, 0.012, 0.004, copper(), 0.02, -0.72, 0.9));
+  /* zoom ring, switches and barrel */
+  g = lensPart("barrel", 0.12);
+  g.add(tube(0.96, 0.85, 0.58, black(), 1.37)); knurl(g, 0.965, 0.34, 110, rubber(), 1.46, 0.033);
+  g.add(band(0.968, 0.1, ["70", "50", "35", "24", "·", "·", "·", "·", "·", "·", "·", "·"], 1.17), torus(0.962, 0.008, gold(), 0, 0, 1.66),
+    tube(0.93, 0.83, 0.32, black(), 0.89), band(0.933, 0.09, ["IRIS 2.8", "4", "5.6", "8", "11", "16", "22", "A", "·", "·", "·", "·"], 0.83));
+  const lensSwitch = new THREE.Group(); lensSwitch.position.set(0.94, 0, 0.94);
+  lensSwitch.add(box(0.06, 0.34, 0.18, 0.02, satin(), 0, 0, 0), box(0.07, 0.11, 0.11, 0.02, brushed(), 0.02, 0.07, 0)); g.add(lensSwitch);
+  const afmf = label("AF  MF", 0.3, 0.07); afmf.position.set(0.978, -0.22, 0.94); afmf.rotation.y = Math.PI / 2; g.add(afmf);
+  g.add(box(0.2, 0.17, 0.06, 0.025, red(), 0, 0.955, 1.0));
+  const badge = label("DO", 0.16, 0.11, "#fff"); badge.position.set(0, 0.995, 1.0); badge.rotation.x = -Math.PI / 2; g.add(badge);
+  /* bayonet mount with contacts */
+  g = lensPart("mount", -0.02);
+  g.add(tube(1.04, 0.83, 0.08, steel(), 0.66), tube(0.9, 0.84, 0.07, brushed(), 0.72));
+  for (let i = 0; i < 3; i++) g.add(mesh(new THREE.RingGeometry(0.76, 0.85, 24, 1, i * 2.094 + 0.3, 0.8), steel(), 0, 0, 0.755));
+  for (let i = 0; i < 10; i++) g.add(box(0.045, 0.075, 0.02, 0.006, gold(), Math.cos(4.3 + i * 0.09) * 0.8, Math.sin(4.3 + i * 0.09) * 0.8, 0.765));
+  [0.4, 1.9, 3.4, 4.0, 5.4, 6.0].forEach((a) => { const s = screwHead(0.035); s.position.set(Math.cos(a) * 0.97, Math.sin(a) * 0.97, 0.71); g.add(s); });
 
-  /* body shell */
-  const shellG = part("shell", [0, 0, -0.9], [0, 0, 0]);
-  const shellMats = [];
-  const sm = (m) => { shellMats.push(m); return m; };
-  const bodyMat = sm(black()), gripMat = sm(rubber()), trimMat = sm(satin());
-  shellG.add(box(3.7, 2.15, 1.05, 0.16, bodyMat, 0, -0.05, 0),
-    box(0.95, 2.2, 0.72, 0.3, gripMat, -1.42, -0.05, 0.62),
-    box(0.9, 1.7, 0.08, 0.04, gripMat, 1.38, -0.2, 0.53),
-    torus(1.12, 0.07, trimMat, 0, LY, 0.53),
-    cyl(0.12, 0.09, trimMat, 1.28, -0.7, 0.55));
-  [-1.86, 1.86].forEach((x) => { const l = torus(0.13, 0.03, sm(steel()), x, 0.72, 0); l.rotation.y = Math.PI / 2; shellG.add(l); });
-  const alpha = label("α7 · DO", 0.55, 0.2, 130, "#d4af6a"); alpha.position.set(1.35, 0.68, 0.58); shellG.add(alpha); shellMats.push(alpha.material);
+  /* ---------- body shell ---------- */
+  const front = part("shell", [0, 0, -0.55], true);
+  front.add(box(3.7, 2.1, 0.62, 0.11, magnesium(), 0, -0.02, 0.21), box(0.92, 2.14, 0.78, 0.3, grip(), -1.43, -0.04, 0.6), torus(1.12, 0.055, satin(), 0, LY, 0.53), torus(1.07, 0.02, steel(), 0, LY, 0.545),
+    cyl(0.15, 0.06, satin(), 1.45, -0.7, 0.54), cyl(0.09, 0.08, red(), 1.45, -0.7, 0.56), box(0.34, 0.09, 0.02, 0.008, red(), -1.45, 0.66, 1.0),
+    box(0.3, 0.3, 0.06, 0.02, satin(), 0.98, 0.78, 0.52), cyl(0.07, 0.05, hole(), 0.98, 0.78, 0.55));
+  const badgeF = label("DAVYNE", 0.66, 0.15, "#e9e4d8"); badgeF.position.set(1.36, 0.8, 0.53); front.add(badgeF);
+  const ff = label("FULL FRAME", 0.6, 0.1); ff.position.set(1.34, -0.95, 0.53); front.add(ff);
+  [[1.66, 0.45], [-0.82, -0.92], [0.82, -0.92]].forEach((s) => { const sc = screwHead(0.04); sc.position.set(s[0], s[1], 0.525); front.add(sc); });
+  /* sides: ports on one, card door and vents on the other */
+  const ports = new THREE.Group(); ports.position.set(1.86, 0, 0); ports.rotation.y = Math.PI / 2; front.add(ports);
+  ports.add(box(0.74, 1.5, 0.04, 0.02, black(), -0.02, -0.12, 0), box(0.2, 0.46, 0.05, 0.02, steel(), -0.18, -0.34, 0.02), box(0.12, 0.38, 0.05, 0.01, hole(), -0.18, -0.34, 0.035),
+    torus(0.085, 0.022, red(), 0.17, 0.3, 0.035), cyl(0.06, 0.02, hole(), 0.17, 0.3, 0.03), torus(0.085, 0.022, brushed(), 0.17, -0.02, 0.035), cyl(0.06, 0.02, hole(), 0.17, -0.02, 0.03));
+  for (let i = 0; i < 11; i++) ports.add(box(0.24, 0.022, 0.03, 0.008, hole(), 0.2, -0.3 - i * 0.052, 0.025));
+  const hdmi = label("HDMI", 0.22, 0.08); hdmi.position.set(-0.18, 0.0, 0.03); ports.add(hdmi);
+  [-1.87, 1.87].forEach((x) => { const lug = torus(0.11, 0.028, steel(), x, 0.82, -0.05); lug.rotation.y = Math.PI / 2; front.add(lug); });
+  const door = part("door", [-1.6, 0, -0.9], true);
+  door.add(box(0.05, 1.35, 0.6, 0.02, magnesium(), -1.87, -0.15, -0.16));
+  for (let i = 0; i < 9; i++) front.add(box(0.03, 0.028, 0.34, 0.008, hole(), -1.86, 0.62 + i * 0.045 - 0.02, 0.15));
 
-  /* top plate, dials, finder hump */
-  let t = part("top", [0, 1.15, 0], [-1.1, 1.25, 0]);
-  const dial = (x, r, h) => { const d = mesh(new THREE.CylinderGeometry(r, r, h, 48), satin(), x, 1.03 + h / 2, -0.02); const cap = mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.72, 0.03, 40), black(), x, 1.04 + h, -0.02); t.add(d, cap);
-    for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; const k = mesh(new THREE.BoxGeometry(0.025, h * 0.8, 0.025), black(), x + Math.cos(a) * r, 1.03 + h / 2, -0.02 + Math.sin(a) * r); t.add(k); } };
-  dial(-0.9, 0.27, 0.2); dial(1.05, 0.33, 0.2); dial(1.6, 0.2, 0.16);
-  t.add(mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.1, 32), gold(), -1.45, 1.14, 0.5), mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 32), satin(), -1.45, 1.08, 0.5));
+  /* rear plate and controls (seen from behind, the grip is on the right) */
+  const rear = part("rear", [0, 0, -1.45], true);
+  rear.add(box(3.66, 2.06, 0.3, 0.09, magnesium(), 0, -0.02, -0.38), box(0.24, 1.9, 0.12, 0.05, grip(), -1.73, -0.05, -0.53));
+  const printed = (text, w, h, u, y, z, color) => { const l = label(text, w, h, color); l.position.set(-u, y, z); l.rotation.y = Math.PI; rear.add(l); };
+  const button = (u, y, r, text, inner) => { rear.add(cyl(r + 0.025, 0.05, black(), -u, y, -0.545, 32), cyl(r, 0.08, satin(), -u, y, -0.57, 32)); if (text) printed(text, r * (text.length > 1 ? 1.7 : 0.9), r * (text.length > 1 ? 0.6 : 1.15), u, y, -0.615, inner); };
+  /* power switch, MODE, MENU, thumb dial */
+  rear.add(box(0.46, 0.2, 0.06, 0.09, black(), 1.42, 0.78, -0.55), box(0.2, 0.15, 0.08, 0.04, brushed(), 1.48, 0.78, -0.58));
+  printed("ON · OFF", 0.4, 0.07, -1.42, 0.93, -0.535);
+  [[-0.82, "MODE"], [0.3, "MENU"]].forEach((b) => { rear.add(box(0.42, 0.17, 0.08, 0.07, satin(), -b[0], 0.78, -0.56)); printed(b[1], 0.32, 0.085, b[0], 0.78, -0.605); });
+  rear.add(box(0.5, 0.035, 0.03, 0.01, hole(), 0.28, 0.78, -0.535));
+  const thumb = new THREE.Group(); thumb.position.set(-1.08, 0.82, -0.55); thumb.rotation.z = Math.PI / 2; rear.add(thumb);
+  thumb.add(post(0.14, 0.4, satin(), 0, 0, 0, 48)); for (let i = 0; i < 9; i++) thumb.add(post(0.152, 0.018, black(), 0, -0.17 + i * 0.043, 0, 48));
+  printed("FOCUS MAG", 0.42, 0.065, 1.32, 0.6, -0.535);
+  button(1.32, 0.42, 0.11, "5"); button(1.32, 0.12, 0.11, "Fn");
+  /* control wheel */
+  rear.add(cyl(0.3, 0.06, black(), -1.32, -0.36, -0.555), cyl(0.2, 0.1, satin(), -1.32, -0.36, -0.58), cyl(0.09, 0.14, brushed(), -1.32, -0.36, -0.6));
+  const wheel = new THREE.Group(); wheel.position.set(-1.32, -0.36, 0); rear.add(wheel); knurl(wheel, 0.205, 0.09, 44, black(), -0.59, 0.014);
+  printed("DISP", 0.2, 0.06, 1.32, -0.105, -0.592); printed("SHUTTER", 0.34, 0.058, 1.32, -0.615, -0.592);
+  [["ZEBRA", 1.075, Math.PI / 2], ["PEAKING", 1.565, -Math.PI / 2]].forEach((t) => { const l = label(t[0], 0.3, 0.055); l.position.set(-t[1], -0.36, -0.592); l.rotation.set(0, Math.PI, t[2]); rear.add(l); });
+  button(1.17, -0.8, 0.1, "▶"); button(1.49, -0.8, 0.1, "4");
+  /* screen hinge */
+  [0.28, -0.68].forEach((y) => rear.add(post(0.075, 0.38, black(), 1.58, y, -0.57, 32), post(0.085, 0.05, satin(), 1.58, y, -0.57, 32)));
+  [[1.72, 0.95], [-1.72, -0.98], [1.72, -0.98]].forEach((s) => { const sc = screwHead(0.035); sc.position.set(s[0], s[1], -0.535); sc.rotation.y = Math.PI; rear.add(sc); });
 
-  g = part("evf", [0, 2.1, -0.1], [0, 1.35, -0.05]);
-  g.add(box(1.15, 0.6, 0.98, 0.14, black(), 0, 1.3, -0.02), box(0.56, 0.07, 0.56, 0.02, steel(), 0, 1.63, -0.05), box(0.74, 0.46, 0.22, 0.09, rubber(), 0, 1.3, -0.6), box(0.42, 0.24, 0.02, 0.01, glass(), 0, 1.3, -0.72));
-  const brand = label("DAVYNE", 0.95, 0.24, 105); brand.position.set(0, 1.33, 0.48); g.add(brand);
+  /* flat top plate: shoe, mounting points, record button, zoom lever */
+  const top = part("top", [0, 1.25, 0], true);
+  top.add(box(3.5, 0.13, 0.78, 0.05, magnesium(), 0, 1.07, -0.08));
+  top.add(box(0.56, 0.06, 0.56, 0.012, black(), 0.1, 1.165, -0.12));
+  [-0.19, 0.39].forEach((x) => top.add(box(0.07, 0.08, 0.56, 0.01, brushed(), x, 1.2, -0.12), box(0.13, 0.025, 0.56, 0.008, brushed(), x + (x < 0.1 ? 0.04 : -0.04), 1.245, -0.12)));
+  for (let i = 0; i < 9; i++) top.add(box(0.022, 0.015, 0.12, 0.004, gold(), 0.0 + i * 0.025, 1.202, -0.3));
+  [[0.95, -0.1], [1.45, -0.1], [-0.55, -0.34]].forEach((h) => top.add(post(0.11, 0.035, steel(), h[0], 1.145, h[1]), post(0.072, 0.04, hole(), h[0], 1.15, h[1]), torus(0.05, 0.008, brushed(), h[0], 1.172, h[1]).rotateX(Math.PI / 2)));
+  top.add(post(0.19, 0.08, black(), -0.82, 1.17, 0.06), post(0.13, 0.07, red(), -0.82, 1.215, 0.06));
+  const rec = label("REC", 0.19, 0.08, "#fff"); rec.position.set(-0.82, 1.253, 0.06); rec.rotation.set(-Math.PI / 2, 0, Math.PI); top.add(rec);
+  [["1", -1.66, -0.3], ["2", -1.12, -0.32], ["3", -0.82, -0.32]].forEach((b) => { top.add(post(0.1, 0.09, satin(), b[1], 1.18, b[2])); const l = label(b[0], 0.08, 0.1); l.position.set(b[1], 1.228, b[2]); l.rotation.set(-Math.PI / 2, 0, Math.PI); top.add(l); });
+  top.add(post(0.3, 0.1, black(), -1.45, 1.17, 0.2), post(0.24, 0.08, satin(), -1.45, 1.25, 0.2), box(0.13, 0.08, 0.26, 0.04, brushed(), -1.45, 1.24, 0.46), post(0.14, 0.07, steel(), -1.45, 1.31, 0.2));
+  const dialG = new THREE.Group(); dialG.position.set(-1.45, 1.17, 0.2); dialG.rotation.x = Math.PI / 2; top.add(dialG); knurl(dialG, 0.3, 0.09, 56, rubber(), 0, 0.018);
+  const brand = label("DAVYNE  CINE", 0.9, 0.13); brand.position.set(0.85, 1.142, 0.2); brand.rotation.set(-Math.PI / 2, 0, 0); top.add(brand);
 
-  /* internals */
-  g = part("shutter", [2.75, 0.75, 0.3], [0, LY, 0.22]);
-  [[0, 0.62, 1.7, 0.2], [0, -0.62, 1.7, 0.2], [-0.77, 0, 0.16, 1.06], [0.77, 0, 0.16, 1.06]].forEach((f) => g.add(box(f[2], f[3], 0.09, 0.02, black(), f[0], LY + f[1], 0.22)));
-  const curtains = [];
-  for (let i = 0; i < 4; i++) { const c = box(1.38, 0.15, 0.02, 0.008, M(0x55565e, 0.9, 0.28), 0, LY, 0.24 + i * 0.008); c.userData.i = i; g.add(c); curtains.push(c); }
+  /* ---------- internals ---------- */
+  /* cooling fan and heatsink */
+  g = part("fan", [0.2, 2.35, -0.3]);
+  g.add(box(1.0, 0.78, 0.06, 0.02, brushed(), 0.45, 0.45, -0.17));
+  for (let i = 0; i < 17; i++) g.add(box(0.022, 0.7, 0.14, 0.006, brushed(), -0.02 + i * 0.058, 0.45, -0.08));
+  const fan = new THREE.Group(); fan.position.set(-0.62, 0.45, -0.1); g.add(fan);
+  const duct = tube(0.42, 0.37, 0.16, black(), -0.1); duct.position.set(-0.62, 0.45, -0.1); g.add(duct);
+  fan.add(cyl(0.11, 0.12, satin(), 0, 0, 0));
+  for (let i = 0; i < 9; i++) { const arm = new THREE.Group(); arm.rotation.z = i * 0.698; const b = box(0.1, 0.25, 0.012, 0.004, black(), 0, 0.23, 0); b.rotation.set(0, 0.55, -0.25); arm.add(b); fan.add(arm); }
 
-  g = part("sensor", [2.7, -0.95, 0.2], [0, LY, 0.02]);
-  g.add(box(1.62, 1.2, 0.08, 0.03, gold(), 0, LY, 0), box(1.34, 0.92, 0.04, 0.01, new THREE.MeshPhysicalMaterial({ color: 0x1b1040, metalness: 0.9, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [120, 620] }), 0, LY, 0.06));
-  [[-0.74, 0.52], [0.74, 0.52], [-0.74, -0.52], [0.74, -0.52]].forEach((s) => g.add(cyl(0.05, 0.05, steel(), s[0], LY + s[1], 0.06, 16)));
+  /* sensor on its stabiliser */
+  g = part("sensor", [2.6, -0.55, 0.15]);
+  g.add(box(1.9, 1.42, 0.07, 0.03, black(), 0, LY, -0.04), box(1.6, 1.16, 0.07, 0.02, brushed(), 0, LY, 0.02), box(1.44, 1.02, 0.05, 0.012, gold(), 0, LY, 0.06),
+    box(1.24, 0.84, 0.025, 0.006, new THREE.MeshPhysicalMaterial({ color: 0x141033, metalness: 0.85, roughness: 0.06, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [150, 650], clearcoat: 1 }), 0, LY, 0.095));
+  [[-0.82, 0.6], [0.82, 0.6], [-0.82, -0.6], [0.82, -0.6]].forEach((s) => { const sc = screwHead(0.055); sc.position.set(s[0], LY + s[1], 0.02); g.add(sc); });
+  [[-0.95, 0], [0.95, 0]].forEach((s) => { for (let i = 0; i < 9; i++) g.add(box(0.14, 0.018, 0.05, 0.006, copper(), s[0], LY - 0.2 + i * 0.048, -0.02)); });
+  g.add(box(0.5, 0.2, 0.012, 0.004, copper(), 0, LY - 0.66, -0.02));
 
-  g = part("board", [0, -2.15, 0.25], [0.15, -0.2, -0.3]);
-  g.add(box(2.5, 1.45, 0.06, 0.02, pcb(), 0.15, -0.2, -0.3), box(0.66, 0.66, 0.09, 0.02, satin(), -0.05, -0.15, -0.23), box(0.4, 0.3, 0.07, 0.01, black(), 0.85, 0.15, -0.24), box(0.3, 0.3, 0.07, 0.01, black(), 0.8, -0.55, -0.24), box(0.55, 0.22, 0.07, 0.01, black(), -0.75, 0.3, -0.24));
-  const chip = label("DO ENGINE", 0.56, 0.14, 80, "#d4af6a"); chip.position.set(-0.05, -0.15, -0.178); g.add(chip);
-  for (let i = 0; i < 6; i++) g.add(box(0.07, 0.55, 0.012, 0.004, copper(), -0.55 + i * 0.1, -1.05, -0.3));
+  g = part("board", [0, -2.2, -0.2]);
+  g.add(box(2.6, 1.5, 0.05, 0.015, pcb(), 0.1, -0.15, -0.2));
+  const chipAt = (w, h, x, y) => { g.add(box(w, h, 0.07, 0.008, black(), x, y, -0.14)); for (let i = 0; i < Math.floor(w / 0.06); i++) [1, -1].forEach((s) => g.add(box(0.025, 0.06, 0.012, 0.003, steel(), x - w / 2 + 0.045 + i * 0.06, y + s * (h / 2 + 0.025), -0.165))); };
+  chipAt(0.66, 0.6, -0.05, -0.1); chipAt(0.36, 0.3, 0.82, 0.22); chipAt(0.3, 0.3, 0.8, -0.5); chipAt(0.5, 0.2, -0.75, 0.3);
+  const chip = label("DO ENGINE", 0.52, 0.11, "#c9b88e"); chip.position.set(-0.05, -0.1, -0.102); g.add(chip);
+  for (let i = 0; i < 90; i++) g.add(box(0.05, 0.028, 0.03, 0.005, i % 3 ? M(0x8a6b3f, 0.6, 0.4) : black(), -1.1 + Math.random() * 2.4, -0.8 + Math.random() * 1.25, -0.16));
+  [[-1.0, -0.45], [1.15, 0.45], [0.3, -0.7]].forEach((c) => g.add(box(0.3, 0.09, 0.08, 0.01, M(0xd9d4c5, 0.1, 0.5), c[0], c[1], -0.14)));
 
-  g = part("battery", [-2.9, -0.75, 0.3], [-1.4, -0.45, -0.1]);
-  g.add(box(0.62, 1.15, 0.5, 0.08, satin(), -1.4, -0.45, -0.1), box(0.3, 0.06, 0.2, 0.01, gold(), -1.4, 0.15, -0.1));
-  const bl = label("DO 2280mAh", 0.95, 0.18, 74, "#d4af6a"); bl.position.set(-1.4, -0.45, 0.16); bl.rotation.z = Math.PI / 2; g.add(bl);
-  g = part("card", [-2.9, 0.95, 0.2], [-1.4, 0.55, -0.1]);
-  g.add(box(0.46, 0.6, 0.07, 0.02, M(0x8e1f3a, 0.3, 0.4), -1.4, 0.55, -0.1));
-  const sd = label("128GB", 0.4, 0.14, 150); sd.position.set(-1.4, 0.55, -0.06); g.add(sd);
+  g = part("battery", [-2.7, -1.15, 0.2]);
+  g.add(box(0.58, 1.12, 0.46, 0.07, M(0x1d1e22, 0.25, 0.55), -1.38, -0.42, 0.15), box(0.4, 0.05, 0.3, 0.01, black(), -1.38, 0.16, 0.15));
+  for (let i = 0; i < 3; i++) g.add(box(0.06, 0.04, 0.14, 0.008, gold(), -1.5 + i * 0.12, 0.19, 0.15));
+  const bl = label("DO POWER  2280mAh", 0.9, 0.12, "#d9d6cf"); bl.position.set(-1.38, -0.42, 0.385); bl.rotation.z = Math.PI / 2; g.add(bl);
+  g = part("card", [-2.6, 0.55, -0.4]);
+  const cardFace = paint(256, 344, (x, W, H) => { x.fillStyle = "#17171a"; x.fillRect(0, 0, W, H); x.fillStyle = "#d9a927"; x.fillRect(0, 44, W, 62); x.fillStyle = "#111"; x.font = "900 42px Arial"; x.fillText("TOUGH", 22, 90);
+    x.fillStyle = "#eee"; x.font = "900 62px Arial"; x.fillText("160GB", 22, 190); x.font = "700 30px Arial"; x.fillText("CFexpress  A", 22, 240); x.fillText("800 MB/s", 22, 284); });
+  g.add(box(0.05, 0.62, 0.42, 0.012, black(), -1.62, -0.1, -0.16));
+  const face = mesh(new THREE.PlaneGeometry(0.42, 0.62), M(0xffffff, 0.1, 0.45, { map: cardFace }), -1.648, -0.1, -0.16); face.rotation.y = -Math.PI / 2; g.add(face);
 
-  /* rear screen cycles through the photographs */
-  g = part("screen", [0, 0, -2.6], [0.1, -0.2, -0.58]);
-  g.add(box(2.15, 1.5, 0.12, 0.05, black(), 0.1, -0.2, -0.57));
+  /* rear screen: photographs and films */
+  const SX = 0.36, SY = -0.22; /* screen centre */
+  g = part("screen", [0, 0, -2.6]);
+  g.add(box(2.24, 1.56, 0.13, 0.05, black(), SX, SY, -0.6), box(2.14, 1.46, 0.025, 0.012, M(0x08080a, 0.6, 0.12), SX, SY, -0.668));
   const lcd = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-  const lcdMesh = mesh(new THREE.PlaneGeometry(1.95, 1.3), lcd, 0.1, -0.2, -0.635); lcdMesh.rotation.y = Math.PI; g.add(lcdMesh);
+  const lcdMesh = mesh(new THREE.PlaneGeometry(1.98, 1.32), lcd, SX, SY, -0.685); lcdMesh.rotation.y = Math.PI; g.add(lcdMesh);
   const loader = new THREE.TextureLoader();
   /* until a picture arrives (or if it cannot load) the screen shows its title */
   const shots = CH.map((c) => paint(600, 400, (x, W, H) => { x.fillStyle = "#15141a"; x.fillRect(0, 0, W, H); x.fillStyle = "#d4af6a"; x.font = "800 34px Manrope, Arial"; x.textAlign = "center"; x.fillText(c.name.slice(0, 32), W / 2, H / 2); }));
@@ -189,22 +288,24 @@ function start() {
   }
   CH.forEach((c, k) => fill(c, k, c.src));
 
-  g = part("screws", [0, 0, 0], [0, 0, 0]);
+  g = part("screws", [0, 0, 0]);
   const screws = [];
   [[-1.65, 0.85], [1.65, 0.85], [-1.65, -0.95], [1.65, -0.95], [-0.8, 0.95], [0.8, 0.95], [-0.8, -1.05], [0.8, -1.05]].forEach((s, i) => {
-    const sc = new THREE.Group(); sc.add(cyl(0.065, 0.04, steel(), 0, 0, 0.1, 20), cyl(0.028, 0.18, satin(), 0, 0, 0, 12));
-    sc.position.set(s[0], s[1], 0.45); sc.userData = { x: s[0], y: s[1], i }; g.add(sc); screws.push(sc); });
+    const sc = new THREE.Group(), head = screwHead(0.07); head.position.z = 0.1; sc.add(head, cyl(0.026, 0.18, brushed(), 0, 0, 0, 12));
+    sc.userData = { x: s[0], y: s[1], i }; g.add(sc); screws.push(sc); });
 
-  /* each part gets its own materials so it can light up on its own */
-  parts.forEach((p) => { p.mats = []; p.g.traverse((o) => { if (o.material && o.material.emissive) p.mats.push(o.material); }); });
-  const screen = parts.find((p) => p.id === "screen");
+  /* the shell turns see-through while it is apart */
+  const shellMats = [];
+  shellGroups.forEach((s) => s.traverse((o) => { const m = o.material; if (m && !shellMats.includes(m)) { m.userData.clear = m.transparent; shellMats.push(m); } }));
 
   /* ---------- scroll ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  const IN = 0.08, OUT = 0.9, span = (OUT - 0.16) / CH.length;
-  const yawKeys = [[0, -0.55], [0.1, -0.9]];
-  CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([0.16 + span * (i + 0.25), y], [0.16 + span * (i + 0.75), y]); });
+  /* scroll timeline: apart (0.05-0.14), shown off (to 0.22), back together (0.29), then the screen */
+  const FROM = 0.29, OUT = 0.92, span = (OUT - FROM) / CH.length;
+  track.style.height = 420 + CH.length * 60 + "vh";
+  const yawKeys = [[0, -0.55], [0.14, -1.05], [0.22, -1.42]];
+  CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([FROM + span * (i + 0.12), y], [FROM + span * (i + 0.88), y]); });
   yawKeys.push([1, Math.PI * 2 * (CH.length + 1) - 0.55]);
   function yawAt(p) {
     for (let i = 1; i < yawKeys.length; i++) if (p <= yawKeys[i][0]) { const a = yawKeys[i - 1], b = yawKeys[i]; return a[1] + (b[1] - a[1]) * smooth(a[0], b[0], p); }
@@ -226,56 +327,57 @@ function start() {
 
   CH.forEach((c, i) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", c.name); b.title = c.name;
-    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (0.16 + span * (i + 0.5)), behavior: reduce ? "auto" : "smooth" }));
+    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (FROM + span * (i + 0.5)), behavior: reduce ? "auto" : "smooth" }));
     $(".lx-dots").appendChild(b);
   });
   const dots = $(".lx-dots").children;
 
-  const v = new THREE.Vector3();
   let prev = 0;
   function frame(time) {
     requestAnimationFrame(frame);
     if (!visible || document.hidden || !W) return;
     const dt = Math.min((time - prev) / 1000, 0.25); prev = time;
     cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-6 * dt));
-    const p = cur, open = smooth(IN, 0.2, p) * (1 - smooth(OUT, 0.95, p));
-    const i = p > 0.16 && p < OUT ? Math.min(CH.length - 1, Math.floor((p - 0.16) / span)) : -1;
+    const p = cur, open = smooth(0.05, 0.14, p) * (1 - smooth(0.22, FROM, p));
+    const i = p > FROM - 0.01 && p < OUT ? clamp(Math.floor((p - FROM) / span), 0, CH.length - 1) : -1;
     if (i !== chapter) {
       chapter = i;
-      card.classList.toggle("on", i >= 0);
       if (i >= 0) { const c = CH[i]; $(".lx-num").textContent = String(i + 1).padStart(2, "0") + " / " + String(CH.length).padStart(2, "0") + " · " + c.tag; $(".lx-card h3").textContent = c.name; $(".lx-text").textContent = c.text; $(".lx-more").href = "#work/" + c.slug; lcd.map = shots[i]; lcd.needsUpdate = true; }
       [...dots].forEach((d, k) => d.classList.toggle("on", k === i));
     }
     title.style.opacity = 1 - smooth(0.04, 0.13, p); title.style.visibility = p > 0.14 ? "hidden" : "visible";
-    outro.classList.toggle("on", p > 0.93);
+    outro.classList.toggle("on", p > 0.95);
     bar.style.transform = "scaleX(" + p + ")";
     if (i < 0 && lcd.map !== shots[0]) { lcd.map = shots[0]; lcd.needsUpdate = true; }
     else if (i >= 0 && lcd.map !== shots[i]) { lcd.map = shots[i]; lcd.needsUpdate = true; }
 
     parts.forEach((q) => q.g.position.copy(q.explode).multiplyScalar(open));
     look += ((i >= 0 ? 1 : 0) - look) * (1 - Math.exp(-5 * dt));
-    screen.g.scale.setScalar(1 + look * 0.12);
-    const ghost = 1 - open * 0.72;
-    shellMats.forEach((m) => { const tr = ghost < 0.99 || !!(m.map); if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = ghost; m.depthWrite = ghost > 0.9; });
-    blades.forEach((b) => { const stop = 0.3; b.rotation.z = b.userData.a + 1.75 + stop * 0.75; });
-    curtains.forEach((c) => { const k = c.userData.i, sweep = 0; c.position.y = LY + 0.4 - k * 0.15 - sweep * k * 0.13; });
-    screws.forEach((s) => { const u = s.userData; s.position.set(u.x * (1 + open * 0.95), u.y * (1 + open * 0.9), 0.45 + open * (0.9 + (u.i % 3) * 0.5)); s.rotation.z = open * 14; });
+    const ghost = 1 - open * 0.74;
+    shellMats.forEach((m) => { const tr = ghost < 0.99 || m.userData.clear; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = ghost; if (!m.userData.clear) m.depthWrite = ghost > 0.9; });
+    blades.forEach((b) => { b.rotation.z = b.userData.a + 1.98 + (reduce ? 0 : Math.sin(time / 1400) * 0.14 * open); });
+    if (!reduce) fan.rotation.z = -time / 90;
+    screws.forEach((s) => { const u = s.userData; s.visible = open > 0.04; s.position.set(u.x * (1 + open * 0.95), u.y * (1 + open * 0.9), -0.3 + open * (0.2 + (u.i % 3) * 0.45)); s.rotation.z = open * 14; });
 
-    rig.rotation.y = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.8));
-    rig.rotation.x = (0.14 + (reduce ? 0 : my * 0.14)) * (1 - look);
+    rig.rotation.y = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.85));
+    rig.rotation.x = (0.16 + (reduce ? 0 : my * 0.14)) * (1 - look) + 0.03 * look;
+
+    /* the caption shows only while the screen faces the viewer */
+    const facing = Math.cos(rig.rotation.y);
+    card.classList.toggle("on", i >= 0 && facing < -0.6);
 
     /* framing: camera sits beside the card on wide screens, above it on phones */
     const wide = W > 860, half = Math.tan((camera.fov * Math.PI) / 360), intro = 1 - smooth(0.04, 0.14, p);
-    const out = smooth(0.9, 0.97, p);
-    const needH = 2.1 + intro * 0.35 + open * 1.75 + out * 0.9, needW = 2.2 + open * 1.9;
-    const usableW = wide && i >= 0 ? 0.7 : 1;
-    const dist = Math.max(needH / half, needW / (half * camera.aspect * usableW));
-    /* while a chapter shows, move in on the screen */
-    const near = Math.max(1.25 / half, (wide ? 1.3 / 0.66 : 1.38) / (half * camera.aspect));
+    const out = smooth(OUT, 0.98, p);
+    const needH = 2.1 + intro * 0.35 + open * 1.75 + out * 0.9, needW = 2.3 + open * 1.9 + (wide ? 0 : intro * 0.55);
+    const dist = Math.max(needH / half, needW / (half * camera.aspect));
+    /* while a chapter shows: the back of the camera (wide), or close on the screen (phones) */
+    const near = wide ? Math.max(1.55 / half, 2.05 / 0.62 / (half * camera.aspect)) : Math.max(1.25 / half, 1.3 / (half * camera.aspect));
     const mix = (a, b) => a + (b - a) * look;
-    const sx = wide ? 0 : mix(0, -0.11); /* centre the screen on phones */
-    camera.position.set(sx, mix(0.2, -0.2), mix(dist + 1.4, 3.2 + near)); camera.lookAt(sx, mix(0.15, -0.2), mix(0.3, 3.2));
-    camera.userData.ox = (camera.userData.ox || 0) + (((wide && i >= 0 ? W * 0.14 : 0)) - (camera.userData.ox || 0)) * 0.08;
+    const sx = wide ? 0 : -SX * look; /* centre the screen on phones */
+    const cx = -0.55 * open * (1 - look) + sx - (wide ? 0 : 0.3 * intro); /* keep the separated parts centred */
+    camera.position.set(cx, mix(0.2, wide ? 0 : SY), mix(dist + 1.4, 0.65 + near + (1 + facing) * 1.3) /* step back while the lens swings past */); camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
+    camera.userData.ox = (camera.userData.ox || 0) + (((wide && i >= 0 ? W * 0.19 : 0)) - (camera.userData.ox || 0)) * 0.08;
     const oy = (wide ? -H * (0.035 + intro * 0.11) : H * ((i >= 0 ? 0.12 : 0) - intro * 0.09)) + H * 0.13 * out;
     camera.setViewOffset(W, H, camera.userData.ox, oy, W, H);
     camera.updateProjectionMatrix();
