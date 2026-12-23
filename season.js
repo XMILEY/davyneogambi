@@ -5,7 +5,7 @@
   var root = document.documentElement;
   var forced = (location.search.match(/[?&]season=(christmas|newyear|none)/) || [])[1];
   var current, badge, sky, ctx, bits = [], raf = 0, last = 0;
-  var px = -1, py = -1, moved = -1e9, lastBoom = 0;
+  var lastBoom = 0;
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function now() { return new Date(Date.now() + 3 * 3600e3); } /* read with getUTC* */
@@ -41,14 +41,8 @@
       bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.6, gold: i % 3 !== 0 });
     }
   }
-  /* a flurry around the pointer; these flakes fall once and disappear */
-  function flurry(dt) {
-    for (var n = dt * 70 + Math.random(); n >= 1 && bits.length < 420; n--)
-      bits.push({ x: px + (Math.random() - 0.5) * 110, y: py + (Math.random() - 0.7) * 60, r: 0.8 + Math.random() * 2.2,
-        v: 40 + Math.random() * 70, p: Math.random() * 6.28, gold: Math.random() < 0.35, once: 2.2 });
-  }
   function point(x, y, boom) {
-    px = x; py = y; moved = performance.now();
+    var moved = performance.now();
     if (still || !ctx || current !== "newyear") return;
     if (boom || moved - lastBoom > 550) { lastBoom = moved; if (bits.length < 500) burst(x, y); }
   }
@@ -62,14 +56,12 @@
     var light = root.getAttribute("data-theme") === "light";
     var gold = "#d4af6a", pale = light ? "#b8904a" : "#fff6dc";
     if (current === "newyear" && Math.random() < dt * 0.8) burst();
-    if (current === "christmas" && px >= 0 && t - moved < 900) flurry(dt);
     for (var i = bits.length - 1; i >= 0; i--) {
       var b = bits[i];
       if (current === "christmas") {
         b.y += b.v * dt; b.p += dt; b.x += Math.sin(b.p) * 12 * dt;
-        if (b.once !== undefined) { b.once -= dt; if (b.once <= 0) { bits.splice(i, 1); continue; } }
-        else if (b.y > sky.height + 10) b = bits[i] = flake(true);
-        ctx.globalAlpha = b.once === undefined ? 0.7 : Math.min(b.once, 1) * 0.9;
+        if (b.y > sky.height + 10) b = bits[i] = flake(true);
+        ctx.globalAlpha = 0.7;
       } else {
         b.life -= dt; b.vy += 45 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= 0.985; b.vy *= 0.985;
         if (b.life <= 0) { bits.splice(i, 1); continue; }

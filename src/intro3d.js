@@ -1,4 +1,4 @@
-/* Scroll story: a 3D mirrorless camera that spins and comes apart.
+/* Scroll story: a 3D camera that spins, comes apart and shows photos and films on its screen.
    Build:  npx esbuild src/intro3d.js --bundle --minify --format=iife --outfile=intro3d.js  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -9,20 +9,28 @@ const S = window.SITE;
 if (root && S) start();
 
 function start() {
+  /* one chapter for each photo or film shown on the camera's screen; the words come from content.js */
+  const all = {}; S.rails.forEach((r) => r.items.forEach((it) => (all[it.slug] = it)));
+  const short = (t) => { t = String(t || "").split("\n")[0]; if (t.length <= 210) return t; const c = t.slice(0, 210); return c.slice(0, c.lastIndexOf(" ")) + "…"; };
+  const film = (slug) => { const it = all[slug]; return it && { slug, name: it.title, tag: it.sub, text: short(it.story || it.logline), src: it.image || "https://i.ytimg.com/vi/" + it.youtube + "/maxresdefault.jpg" }; };
+  const photo = (file) => { const set = all["detty-december-photos"], m = set && set.images.find((x) => x.src === file); return m && { slug: set.slug, name: m.name, tag: "Photograph · Detty December", text: short(m.bio || set.logline), src: m.src }; };
+  const sol = all["sol-fest-2026-photos"];
   const CH = [
-    { id: "front",    name: "Front lens element", tag: "Optics", yaw: -0.95, text: "The first glass the light meets. It gathers the scene and starts bending it towards the sensor. A wider front lets in more light.", tip: "On set: keep it clean. One fingerprint softens every highlight." },
-    { id: "focus",    name: "Focus ring", tag: "Control", yaw: -1.25, text: "Turning it moves glass inside the lens, which shifts the plane that is sharp. Pulling focus moves the audience's eye without a cut.", tip: "On set: mark your start and end points before you roll." },
-    { id: "aperture", name: "Aperture blades", tag: "Exposure", yaw: -0.7, text: "A ring of thin blades that opens and closes. A low f-number means a big opening, more light and a soft background.", tip: "f/1.4 for mood. f/8 when the whole crew must be sharp." },
-    { id: "shutter",  name: "Shutter", tag: "Time", yaw: -0.35, text: "Two curtains that control how long the sensor sees the light. Fast freezes a jump. Slow turns movement into a trail.", tip: "For video, start near 1/(2 × frame rate)." },
-    { id: "sensor",   name: "Image sensor", tag: "Capture", yaw: -0.65, text: "Millions of light-sensitive pixels turn light into an electrical signal. A larger sensor usually handles dark rooms better.", tip: "Full frame is about 36 × 24 mm." },
-    { id: "board",    name: "Image processor", tag: "Brain", yaw: -0.45, text: "Turns the sensor's signal into colour, detail and video files. It also drives autofocus and noise reduction.", tip: "Log profiles keep more room for the grade." },
-    { id: "evf",      name: "Electronic viewfinder", tag: "Seeing", yaw: 2.6, text: "A tiny screen behind the eyepiece. A mirrorless camera shows you the exposure before you press the button.", tip: "Bright sun outside? Shoot through the finder." },
-    { id: "battery",  name: "Battery and memory card", tag: "Power and storage", yaw: 0.45, text: "One keeps the camera alive, the other keeps the story. Both fail at the worst time if you only carry one.", tip: "Live production rule: always pack spares." }
-  ];
+    film("detty-december-film"),
+    photo("assets/detty-wizkid-1.jpg"),
+    photo("assets/detty-uncle-waffles.jpg"),
+    film("terms-of-the-king"),
+    photo("assets/detty-azeezah-1.jpg"),
+    photo("assets/detty-leemckrazy-1.jpg"),
+    film("most-wanted-highlight"),
+    sol && { slug: sol.slug, name: sol.title, tag: "Photograph · " + sol.meta.split(" · ")[1], text: short(sol.story), src: sol.image },
+    film("aflewo-2026"),
+    film("wedding-film")
+  ].filter(Boolean);
 
   const $ = (q) => root.querySelector(q);
   const track = $(".lx-track"), stage = $(".lx-stage"), title = $(".lx-title"), card = $(".lx-card"),
-        outro = $(".lx-outro"), line = $(".lx-line line"), dot = $(".lx-line circle"), bar = $(".lx-prog i");
+        outro = $(".lx-outro"), bar = $(".lx-prog i");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let renderer;
@@ -163,11 +171,23 @@ function start() {
   /* rear screen cycles through the photographs */
   g = part("screen", [0, 0, -2.6], [0.1, -0.2, -0.58]);
   g.add(box(2.15, 1.5, 0.12, 0.05, black(), 0.1, -0.2, -0.57));
-  const lcd = new THREE.MeshBasicMaterial({ color: 0x222228 });
+  const lcd = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const lcdMesh = mesh(new THREE.PlaneGeometry(1.95, 1.3), lcd, 0.1, -0.2, -0.635); lcdMesh.rotation.y = Math.PI; g.add(lcdMesh);
-  const loader = new THREE.TextureLoader(), shots = [];
-  ["assets/detty-wizkid-4.jpg", "assets/solfest-cover.jpg", "assets/detty-uncle-waffles.jpg", "assets/detty-leemckrazy-1.jpg"].forEach((src) =>
-    loader.load(src, (tx) => { tx.colorSpace = THREE.SRGBColorSpace; shots.push(tx); if (shots.length === 1) { lcd.map = tx; lcd.color.set(0xffffff); lcd.needsUpdate = true; } }));
+  const loader = new THREE.TextureLoader();
+  /* until a picture arrives (or if it cannot load) the screen shows its title */
+  const shots = CH.map((c) => paint(600, 400, (x, W, H) => { x.fillStyle = "#15141a"; x.fillRect(0, 0, W, H); x.fillStyle = "#d4af6a"; x.font = "800 34px Manrope, Arial"; x.textAlign = "center"; x.fillText(c.name.slice(0, 32), W / 2, H / 2); }));
+  function fill(c, k, src) {
+    /* YouTube has no large thumbnail for some videos (it sends a 120px placeholder or an error): use the standard one */
+    const backup = src.includes("maxresdefault") && src.replace("maxresdefault", "hqdefault");
+    loader.load(src, (tx) => {
+      if (backup && tx.image.width <= 120) return fill(c, k, backup);
+      tx.colorSpace = THREE.SRGBColorSpace;
+      const r = tx.image.width / tx.image.height / 1.5; /* crop to fill the 3:2 screen */
+      if (r > 1) { tx.repeat.x = 1 / r; tx.offset.x = (1 - 1 / r) / 2; } else { tx.repeat.y = r; tx.offset.y = (1 - r) / 2; }
+      shots[k] = tx;
+    }, undefined, () => backup && fill(c, k, backup));
+  }
+  CH.forEach((c, k) => fill(c, k, c.src));
 
   g = part("screws", [0, 0, 0], [0, 0, 0]);
   const screws = [];
@@ -177,18 +197,20 @@ function start() {
 
   /* each part gets its own materials so it can light up on its own */
   parts.forEach((p) => { p.mats = []; p.g.traverse((o) => { if (o.material && o.material.emissive) p.mats.push(o.material); }); });
-  const byId = {}; parts.forEach((p) => (byId[p.id] = p)); byId.battery.extra = byId.card;
+  const screen = parts.find((p) => p.id === "screen");
 
   /* ---------- scroll ---------- */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  const IN = 0.1, OUT = 0.86, span = (OUT - 0.17) / CH.length;
-  const yawKeys = [[0, -0.55], [0.12, -0.9]].concat(CH.map((c, i) => [0.17 + span * (i + 0.5), c.yaw + Math.PI * 2 * Math.floor((i + 1) / 3)]), [[1, Math.PI * 6 - 0.55]]);
+  const IN = 0.08, OUT = 0.9, span = (OUT - 0.16) / CH.length;
+  const yawKeys = [[0, -0.55], [0.1, -0.9]];
+  CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([0.16 + span * (i + 0.25), y], [0.16 + span * (i + 0.75), y]); });
+  yawKeys.push([1, Math.PI * 2 * (CH.length + 1) - 0.55]);
   function yawAt(p) {
     for (let i = 1; i < yawKeys.length; i++) if (p <= yawKeys[i][0]) { const a = yawKeys[i - 1], b = yawKeys[i]; return a[1] + (b[1] - a[1]) * smooth(a[0], b[0], p); }
     return yawKeys[yawKeys.length - 1][1];
   }
-  let target = 0, cur = 0, chapter = -2, W = 0, H = 0, visible = true, mx = 0, my = 0, lastShot = 0, shot = 0;
+  let target = 0, cur = 0, chapter = -2, W = 0, H = 0, visible = true, mx = 0, my = 0, look = 0;
   function measure() {
     const r = track.getBoundingClientRect(), total = track.offsetHeight - stage.offsetHeight;
     target = clamp(-r.top / total, 0, 1);
@@ -204,7 +226,7 @@ function start() {
 
   CH.forEach((c, i) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", c.name); b.title = c.name;
-    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (0.17 + span * (i + 0.5)), behavior: reduce ? "auto" : "smooth" }));
+    b.addEventListener("click", () => scrollTo({ top: track.offsetTop + root.offsetTop + (track.offsetHeight - stage.offsetHeight) * (0.16 + span * (i + 0.5)), behavior: reduce ? "auto" : "smooth" }));
     $(".lx-dots").appendChild(b);
   });
   const dots = $(".lx-dots").children;
@@ -217,33 +239,30 @@ function start() {
     const dt = Math.min((time - prev) / 1000, 0.25); prev = time;
     cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-6 * dt));
     const p = cur, open = smooth(IN, 0.2, p) * (1 - smooth(OUT, 0.95, p));
-    const i = p > 0.17 && p < OUT ? Math.min(CH.length - 1, Math.floor((p - 0.17) / span)) : -1;
+    const i = p > 0.16 && p < OUT ? Math.min(CH.length - 1, Math.floor((p - 0.16) / span)) : -1;
     if (i !== chapter) {
       chapter = i;
       card.classList.toggle("on", i >= 0);
-      if (i >= 0) { const c = CH[i]; $(".lx-num").textContent = String(i + 1).padStart(2, "0") + " / " + String(CH.length).padStart(2, "0") + " · " + c.tag; $(".lx-card h3").textContent = c.name; $(".lx-text").textContent = c.text; $(".lx-tip").textContent = c.tip; }
+      if (i >= 0) { const c = CH[i]; $(".lx-num").textContent = String(i + 1).padStart(2, "0") + " / " + String(CH.length).padStart(2, "0") + " · " + c.tag; $(".lx-card h3").textContent = c.name; $(".lx-text").textContent = c.text; $(".lx-more").href = "#work/" + c.slug; lcd.map = shots[i]; lcd.needsUpdate = true; }
       [...dots].forEach((d, k) => d.classList.toggle("on", k === i));
     }
     title.style.opacity = 1 - smooth(0.04, 0.13, p); title.style.visibility = p > 0.14 ? "hidden" : "visible";
     outro.classList.toggle("on", p > 0.93);
     bar.style.transform = "scaleX(" + p + ")";
+    if (i < 0 && lcd.map !== shots[0]) { lcd.map = shots[0]; lcd.needsUpdate = true; }
+    else if (i >= 0 && lcd.map !== shots[i]) { lcd.map = shots[i]; lcd.needsUpdate = true; }
 
-    const hotId = i >= 0 ? CH[i].id : null;
-    parts.forEach((q) => {
-      const want = hotId && (q.id === hotId || (byId[hotId].extra === q)) ? 1 : 0;
-      q.hot += (want - q.hot) * 0.1;
-      q.g.position.copy(q.explode).multiplyScalar(open);
-      q.mats.forEach((m) => { m.emissive.setHex(0xd4af6a); m.emissiveIntensity = q.hot * (m.transparent ? 0.25 : 0.2); });
-    });
+    parts.forEach((q) => q.g.position.copy(q.explode).multiplyScalar(open));
+    look += ((i >= 0 ? 1 : 0) - look) * (1 - Math.exp(-5 * dt));
+    screen.g.scale.setScalar(1 + look * 0.12);
     const ghost = 1 - open * 0.72;
     shellMats.forEach((m) => { const tr = ghost < 0.99 || !!(m.map); if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = ghost; m.depthWrite = ghost > 0.9; });
-    blades.forEach((b) => { const stop = hotId === "aperture" ? 0.5 + 0.5 * Math.sin(time / 520) : 0.3; b.rotation.z = b.userData.a + 1.75 + stop * 0.75; });
-    curtains.forEach((c) => { const k = c.userData.i, sweep = hotId === "shutter" ? (Math.sin(time / 260) + 1) / 2 : 0; c.position.y = LY + 0.4 - k * 0.15 - sweep * k * 0.13; });
+    blades.forEach((b) => { const stop = 0.3; b.rotation.z = b.userData.a + 1.75 + stop * 0.75; });
+    curtains.forEach((c) => { const k = c.userData.i, sweep = 0; c.position.y = LY + 0.4 - k * 0.15 - sweep * k * 0.13; });
     screws.forEach((s) => { const u = s.userData; s.position.set(u.x * (1 + open * 0.95), u.y * (1 + open * 0.9), 0.45 + open * (0.9 + (u.i % 3) * 0.5)); s.rotation.z = open * 14; });
-    if (shots.length > 1 && time - lastShot > 2200) { lastShot = time; lcd.map = shots[++shot % shots.length]; lcd.needsUpdate = true; }
 
-    rig.rotation.y = yawAt(p) + (reduce ? 0 : Math.sin(time / 2600) * 0.09 * (1 - open * 0.6) + mx * 0.25);
-    rig.rotation.x = 0.14 + Math.sin(p * Math.PI * 4) * 0.08 + (reduce ? 0 : my * 0.14);
+    rig.rotation.y = yawAt(p) + (reduce ? 0 : (Math.sin(time / 2600) * 0.09 + mx * 0.25) * (1 - look * 0.8));
+    rig.rotation.x = (0.14 + (reduce ? 0 : my * 0.14)) * (1 - look);
 
     /* framing: camera sits beside the card on wide screens, above it on phones */
     const wide = W > 860, half = Math.tan((camera.fov * Math.PI) / 360), intro = 1 - smooth(0.04, 0.14, p);
@@ -251,22 +270,17 @@ function start() {
     const needH = 2.1 + intro * 0.35 + open * 1.75 + out * 0.9, needW = 2.2 + open * 1.9;
     const usableW = wide && i >= 0 ? 0.7 : 1;
     const dist = Math.max(needH / half, needW / (half * camera.aspect * usableW));
-    camera.position.set(0, 0.2, dist + 1.4); camera.lookAt(0, 0.15, 0.3);
+    /* while a chapter shows, move in on the screen */
+    const near = Math.max(1.25 / half, (wide ? 1.3 / 0.66 : 1.38) / (half * camera.aspect));
+    const mix = (a, b) => a + (b - a) * look;
+    const sx = wide ? 0 : mix(0, -0.11); /* centre the screen on phones */
+    camera.position.set(sx, mix(0.2, -0.2), mix(dist + 1.4, 3.2 + near)); camera.lookAt(sx, mix(0.15, -0.2), mix(0.3, 3.2));
     camera.userData.ox = (camera.userData.ox || 0) + (((wide && i >= 0 ? W * 0.14 : 0)) - (camera.userData.ox || 0)) * 0.08;
     const oy = (wide ? -H * (0.035 + intro * 0.11) : H * ((i >= 0 ? 0.12 : 0) - intro * 0.09)) + H * 0.13 * out;
     camera.setViewOffset(W, H, camera.userData.ox, oy, W, H);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
 
-    /* leader line from the card to the part */
-    if (hotId) {
-      const q = byId[hotId];
-      v.copy(q.center).add(q.g.position); rig.localToWorld(v); v.project(camera);
-      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, c = card.getBoundingClientRect(), s = stage.getBoundingClientRect();
-      line.setAttribute("x1", wide ? c.left - s.left : W / 2); line.setAttribute("y1", wide ? c.top - s.top + 28 : c.top - s.top);
-      line.setAttribute("x2", x); line.setAttribute("y2", y); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
-    }
-    $(".lx-line").style.opacity = hotId ? 1 : 0;
   }
   requestAnimationFrame(frame);
   root.classList.add("ready");

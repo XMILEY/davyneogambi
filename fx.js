@@ -147,79 +147,89 @@
     port.addEventListener("pointerleave", function () { on = false; port.classList.remove("lit"); });
   }
 
-  /* ---------- 5. oil trail: a glossy, iridescent slick that follows the pointer and slowly spreads ---------- */
-  (function () {
+  /* ---------- 5. cursor halftone: orange hexagons around the pointer, dense solid centre fading to dots ---------- */
+  {
     var cv = document.createElement("canvas");
-    cv.className = "fx-oil"; cv.setAttribute("aria-hidden", "true");
-    var gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-    if (!gl) return;
+    cv.className = "fx-mosaic"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
-    var VS = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-    var NOISE = "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}";
-    var SIM = "precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec2 res,a,b;uniform float t,on,rad;" + NOISE +
-      "void main(){vec2 px=v*res;float e=1.;vec2 q=px/38.+vec2(0.,t*.25);" +
-      "vec2 flow=vec2(n(q+vec2(0,e))-n(q-vec2(0,e)),-(n(q+vec2(e,0))-n(q-vec2(e,0))));" +
-      "vec2 uv=v-flow*1.6/res;float d=texture2D(s,uv).r*.4;" +
-      "d+=(texture2D(s,uv+vec2(1.,0.)/res).r+texture2D(s,uv-vec2(1.,0.)/res).r+texture2D(s,uv+vec2(0.,1.)/res).r+texture2D(s,uv-vec2(0.,1.)/res).r)*.15;" +
-      "d=max(d*.975-.006,0.);vec2 pa=px-a,ba=b-a;float k=clamp(dot(pa,ba)/max(dot(ba,ba),.001),0.,1.);" +
-      "float w=rad*(.75+.6*n(px/14.+t));d=max(d,on*smoothstep(w,w*.2,length(pa-ba*k)));gl_FragColor=vec4(d,0.,0.,1.);}";
-    var SHOW = "precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec2 res;uniform float t;" + NOISE +
-      "void main(){vec2 o=1.5/res;float d=texture2D(s,v).r;if(d<.02){gl_FragColor=vec4(0.);return;}" +
-      "float dx=texture2D(s,v+vec2(o.x,0.)).r-texture2D(s,v-vec2(o.x,0.)).r,dy=texture2D(s,v+vec2(0.,o.y)).r-texture2D(s,v-vec2(0.,o.y)).r;" +
-      "vec3 nr=normalize(vec3(-dx*2.2,-dy*2.2,.55));float film=d*5.+n(v*res/22.+t*.3)*2.4+nr.x*2.;" +
-      "vec3 sheen=.5+.5*cos(6.2831*(film*.33+vec3(0.,.33,.67)));" +
-      "vec3 col=mix(vec3(.035,.025,.02),mix(sheen,vec3(.83,.69,.42),.5),.25+.55*(1.-nr.z));" +
-      "float spec=pow(max(dot(nr,normalize(vec3(-.45,.6,.65))),0.),28.);col+=spec*vec3(1.,.93,.74)*.9;" +
-      "float al=smoothstep(.03,.22,d)*.82;gl_FragColor=vec4(col*al,al);}";
-    function prog(fs) {
-      var p = gl.createProgram();
-      [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(p, s); });
-      gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
-      var u = {}; ["s", "res", "a", "b", "t", "on", "rad"].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); });
-      return { p: p, u: u };
-    }
-    var sim = prog(SIM), show = prog(SHOW);
-    if (!gl.getProgramParameter(sim.p, gl.LINK_STATUS) || !gl.getProgramParameter(show.p, gl.LINK_STATUS)) { cv.remove(); return; }
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    var W = 1, H = 1, buf = [], k = 0.5;
-    function target() {
-      var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); });
-      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); });
-      var fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
-      return { tx: tx, fb: fb };
-    }
+    var g = cv.getContext("2d"), S = 4.5 /* hex size */, R = fine ? 35 : 28 /* radius in CSS px; raise for a bigger burst */;
+    var COL = "212,175,106", W = 1, H = 1, dpr = 1;
+    var overMedia = false;
+    var tx = -999, ty = -999, hx = -999, hy = -999, a = 0, want = 0, running = false, first = true;
     function size() {
-      W = Math.max(1, Math.round(innerWidth * k)); H = Math.max(1, Math.round(innerHeight * k)); cv.width = W; cv.height = H;
-      buf = [target(), target()];
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
     }
-    size(); addEventListener("resize", size);
-    var x = 0, y = 0, lx = 0, ly = 0, moved = -1e9, fresh = true, running = false;
-    function draw(t) {
-      var on = t - moved < 60 ? 1 : 0;
-      gl.viewport(0, 0, W, H);
-      gl.useProgram(sim.p); gl.bindFramebuffer(gl.FRAMEBUFFER, buf[1].fb); gl.bindTexture(gl.TEXTURE_2D, buf[0].tx);
-      gl.uniform2f(sim.u.res, W, H); gl.uniform2f(sim.u.a, lx * k, H - ly * k); gl.uniform2f(sim.u.b, x * k, H - y * k);
-      gl.uniform1f(sim.u.t, t / 1000); gl.uniform1f(sim.u.on, on); gl.uniform1f(sim.u.rad, fine ? 9 : 7);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.useProgram(show.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, buf[1].tx);
-      gl.uniform2f(show.u.res, W, H); gl.uniform1f(show.u.t, t / 1000);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      buf.reverse(); lx = x; ly = y;
-      if (t - moved < 4000) requestAnimationFrame(draw); else running = false;
+    size(); window.addEventListener("resize", size);
+    function hash(c, r) { var h = (Math.imul(c, 73856093) ^ Math.imul(r, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h & 0xffff) / 65535; }
+    function hexPath(x, y, rad) {
+      g.beginPath();
+      for (var k = 0; k < 6; k++) { var an = Math.PI / 180 * (60 * k - 30); var X = x + rad * Math.cos(an), Y = y + rad * Math.sin(an); k ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.closePath();
     }
-    function move(px, py) {
-      x = px; y = py; if (fresh) { lx = x; ly = y; fresh = false; }
-      moved = performance.now(); if (!running) { running = true; requestAnimationFrame(draw); }
+    function kick() { if (!running) { running = true; requestAnimationFrame(hf); } }
+    document.addEventListener("pointermove", function (e) {
+      overMedia = !!(e.target.closest && e.target.closest(".card-media, .hero-poster"));
+      tx = e.clientX; ty = e.clientY; want = (overMedia || document.querySelector("dialog[open]")) ? 0 : 1;
+      if (first) { hx = tx; hy = ty; first = false; }
+      kick();
+    }, { passive: true });
+    document.addEventListener("pointerleave", function () { want = 0; });
+    /* touch screens: the burst follows your finger (even while scrolling) and fades when you lift it */
+    if (!fine) {
+      var litT = null;
+      var tmove = function (e, snap) {
+        var t = e.touches[0]; if (!t) return;
+        tx = t.clientX; ty = t.clientY;
+        var el = document.elementFromPoint(tx, ty), m = el && el.closest ? el.closest(".card-media, .hero-poster") : null;
+        overMedia = !!m; want = (m || document.querySelector("dialog[open]")) ? 0 : 1;
+        if (m) {
+          var r = m.getBoundingClientRect();
+          m.style.setProperty("--tx", (tx - r.left) + "px"); m.style.setProperty("--ty", (ty - r.top) + "px");
+          if (litT !== m) { if (litT) litT.classList.remove("fx-lit"); litT = m; m.classList.add("fx-lit"); }
+        } else if (litT) { litT.classList.remove("fx-lit"); litT = null; }
+        if (snap || first) { hx = tx; hy = ty; first = false; }
+        kick();
+      };
+      document.addEventListener("touchstart", function (e) { tmove(e, true); }, { passive: true });
+      document.addEventListener("touchmove", function (e) { tmove(e, false); }, { passive: true });
+      var tend = function () { want = 0; first = true; if (litT) { litT.classList.remove("fx-lit"); litT = null; } };
+      document.addEventListener("touchend", tend, { passive: true });
+      document.addEventListener("touchcancel", tend, { passive: true });
     }
-    addEventListener("pointermove", function (e) { move(e.clientX, e.clientY); }, { passive: true });
-    addEventListener("touchstart", function (e) { fresh = true; move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    addEventListener("touchmove", function (e) { move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  })();
+    function hf() {
+      hx += (tx - hx) * 0.6; hy += (ty - hy) * 0.6;
+      a += (want - a) * 0.25;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      if (a > 0.01) {
+        var dx = Math.sqrt(3) * S, dy = 1.5 * S;
+        var r0 = Math.floor((hy - R) / dy) - 1, r1 = Math.ceil((hy + R) / dy) + 1;
+        var c0 = Math.floor((hx - R) / dx) - 1, c1 = Math.ceil((hx + R) / dx) + 1;
+        g.lineWidth = 0.7; g.lineJoin = "round";
+        for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+          var x = c * dx + (r & 1 ? dx / 2 : 0), y = r * dy;
+          var d = Math.hypot(x - hx, y - hy); if (d >= R) continue;
+          var t = 1 - d / R, h = hash(c, r), col = "rgba(" + COL + "," + (a * 0.78).toFixed(3) + ")";
+          g.fillStyle = col; g.strokeStyle = col;
+          if (t > 0.72) {                       /* dense core: solid hexes with concentric rings */
+            hexPath(x, y, S * 0.95); g.fill();
+            if (h > 0.5) { g.strokeStyle = "rgba(255,255,255," + (0.45 * a).toFixed(3) + ")"; hexPath(x, y, S * 0.5); g.stroke(); }
+          } else if (t > 0.3) {                 /* middle band: mix of solid, outlined and ringed hexes */
+            var rad = S * (0.45 + 0.5 * t);
+            if (h < 0.28) { hexPath(x, y, rad); g.fill(); }
+            else if (h < 0.7) { hexPath(x, y, rad); g.stroke(); }
+            else { hexPath(x, y, rad); g.stroke(); hexPath(x, y, rad * 0.45); g.stroke(); }
+          } else {                              /* outer edge: halftone dots */
+            g.beginPath(); g.arc(x, y, 0.25 + t * 2.1 * (0.6 + h * 0.8), 0, 6.2832); g.fill();
+          }
+        }
+      }
+      if (a > 0.01 || want) requestAnimationFrame(hf); else running = false;
+    }
+  }
 
-  /* ---------- 6. thumbnails: a spinning PLAY badge, and the poster glows under the pointer ---------- */
+  /* ---------- 6. thumbnails: the hex halftone collapses into a spinning PLAY hexagon, and the poster lights up in hexagons under the pointer ---------- */
   if (fine) {
     var pl = document.createElement("div");
     pl.className = "fx-play"; pl.setAttribute("aria-hidden", "true");
