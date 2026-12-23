@@ -36,7 +36,6 @@
     var m = /i\.ytimg\.com\/vi\/([^/]+)\/(maxresdefault|hqdefault)\.jpg/.exec(t.src);
     if (!m || (e.type === "load" && t.naturalWidth > 120)) return;
     if (m[2] === "maxresdefault") t.src = t.src.replace("maxresdefault", "hqdefault");
-    else if (m[1] === "i4F08PXgDlM") t.src = "assets/cantata-show-director.jpg"; /* last resort: our own picture */
   }
   document.addEventListener("error", thumbFallback, true);
   document.addEventListener("load", thumbFallback, true);

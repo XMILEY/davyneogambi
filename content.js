@@ -58,7 +58,7 @@ window.SITE = {
         { slug: "terms-of-the-king", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 CITAM Karen", kind: "film",
           logline: "A Christmas Cantata presented by CITAM Karen.",
           meta: "Christmas Cantata \u00b7 Live stream \u00b7 CITAM Karen \u00b7 SBN Media",
-          colors: ["#c8961e", "#2a0d0d"], youtube: "i4F08PXgDlM", image: "",
+          colors: ["#c8961e", "#2a0d0d"], image: "assets/terms-of-kings.jpg",
           story: "Experience the beauty and wonder of Christmas through Terms of the King, a special Christmas Cantata presented by CITAM Karen.\n\nJoin us as we celebrate the birth of Jesus Christ, the King of Kings, through a powerful presentation of music, drama, worship, and the message of God's love.\n\nMay this presentation remind us of the true meaning of Christmas and the greatest gift ever given to humanity — Jesus Christ.\n\n#TermsOfTheKing #ChristmasCantata2026 #CITAMKaren #ChristmasCelebration #KingOfKings",
           photo: { src: "assets/cantata-show-director.jpg", alt: "Show Director badge for Davyne Ogambi at Terms of the King, SBN Media", caption: "My Show Director pass for Terms of the King." },
           credits: [["Presented by", "CITAM Karen"], ["Written by", "Fred Omondi (BUDA BOSS)"], ["Produced by", "SBN Media"], ["Director of production", "Kenneth Kissinjer"], ["Executive producer", "Ken Njuguna"], ["Show director & technical director", "Davyne Ogambi"], ["Show caller", "Buda Boss"], ["Streaming", "Subira Savali"], ["Sound engineer", "Jim Mochama (Jim-na-sticks)"], ["Screens", "Joy Olivia"], ["Stage management", "Faith Mwende, Caleb Chemwa"], ["Photographer", "Emmanuel Chasia"], ["Reels & BTS", "Andrew"], ["Camera crew", "Trevis Ogambi, Faith Mhanga, Alvin Muchemi, Japheth, Duwayne"], ["Production assistant", "Brian Chir"], ["Overflow audio-visual engineer", "Sam"]],
@@ -130,7 +130,7 @@ window.SITE = {
           colors: ["#c8961e", "#2a0d0d"], images: [],
           image: "https://meta-global.content.vidflow.co/studio/exznum42/deliverable/xp889wu4/media/k8y6i5ql/SBNMedia121.jpg?width=1200&height=1200&optimize=image",
           story: "The photographs from Terms of the King, the Christmas Cantata presented by CITAM Karen, proudly taken by Emmanuel Chasia.",
-          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/xp889wu4" }, { label: "Emmanuel Chasia on Instagram", href: "https://www.instagram.com/man_u.e.l/" }, { label: "Watch the cantata", href: "https://www.youtube.com/watch?v=i4F08PXgDlM" }],
+          links: [{ label: "View the full gallery", href: "https://galleries.vidflow.co/xp889wu4" }, { label: "Emmanuel Chasia on Instagram", href: "https://www.instagram.com/man_u.e.l/" }],
           credits: [["Photography", "Emmanuel Chasia"], ["Presented by", "CITAM Karen"], ["Produced by", "SBN Media"]] }
       ]
     },
@@ -140,7 +140,7 @@ window.SITE = {
         { slug: "terms-of-the-king-live", title: "Terms of the King · Christmas Cantata", sub: "Christmas Cantata \u00b7 Live stream \u00b7 CITAM Karen", kind: "film",
           logline: "A Christmas Cantata presented by CITAM Karen.",
           meta: "Live stream \u00b7 Christmas Cantata \u00b7 CITAM Karen \u00b7 SBN Media",
-          colors: ["#c8961e", "#2a0d0d"], youtube: "i4F08PXgDlM", image: "",
+          colors: ["#c8961e", "#2a0d0d"], image: "assets/terms-of-kings.jpg",
           story: "Experience the beauty and wonder of Christmas through Terms of the King, a special Christmas Cantata presented by CITAM Karen.\n\nJoin us as we celebrate the birth of Jesus Christ, the King of Kings, through a powerful presentation of music, drama, worship, and the message of God's love.\n\nMay this presentation remind us of the true meaning of Christmas and the greatest gift ever given to humanity — Jesus Christ.\n\n#TermsOfTheKing #ChristmasCantata2026 #CITAMKaren #ChristmasCelebration #KingOfKings",
           photo: { src: "assets/cantata-show-director.jpg", alt: "Show Director badge for Davyne Ogambi at Terms of the King, SBN Media", caption: "My Show Director pass for Terms of the King." },
           credits: [["Presented by", "CITAM Karen"], ["Written by", "Fred Omondi (BUDA BOSS)"], ["Produced by", "SBN Media"], ["Director of production", "Kenneth Kissinjer"], ["Executive producer", "Ken Njuguna"], ["Show director & technical director", "Davyne Ogambi"], ["Show caller", "Buda Boss"], ["Streaming", "Subira Savali"], ["Sound engineer", "Jim Mochama (Jim-na-sticks)"], ["Screens", "Joy Olivia"], ["Stage management", "Faith Mwende, Caleb Chemwa"], ["Photographer", "Emmanuel Chasia"], ["Reels & BTS", "Andrew"], ["Camera crew", "Trevis Ogambi, Faith Mhanga, Alvin Muchemi, Japheth, Duwayne"], ["Production assistant", "Brian Chir"], ["Overflow audio-visual engineer", "Sam"]],

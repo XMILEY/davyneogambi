@@ -45,7 +45,9 @@
       var r = el.parentNode.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) return;
       var side = i % 2 ? 1 : -1, enter = ease(clamp((vh - r.top) / (vh * 0.45)));
-      el.style.transform = "translate3d(" + (side * (1 - enter) * vw * 0.45).toFixed(1) + "px,0,0)";
+      var move = "translate3d(" + (side * (1 - enter) * vw * 0.45).toFixed(1) + "px,0,0)";
+      el.style.transform = move;
+      if (el.parentNode.matches(".rail-head, .brands-head") && el.nextElementSibling) el.nextElementSibling.style.transform = move;
     });
 
     if (ribbon && show) {

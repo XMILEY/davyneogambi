@@ -63,11 +63,11 @@
   </div>
   <script>
   /* Loading screen. Counts what the site needs (fonts, pictures, the 3D camera) and opens when it is in,
-     or at 4 seconds, whichever comes first. Anything still on its way keeps loading behind the page. */
+     normally after about 3 seconds and never much past 4. Anything still on its way keeps loading behind the page. */
   (function () {
     var root = document.documentElement, ld = document.getElementById("ld");
     var num = document.getElementById("ldNum"), ring = document.getElementById("ldRing");
-    var CAP = 4000, MIN = 1400, done = 0, total = 1, shown = 0, finished = false;
+    var CAP = 4200, MIN = 3000, done = 0, total = 1, shown = 0, finished = false;
     root.classList.add("loading");
     function step() { done++; }
     function collect() {
@@ -80,10 +80,11 @@
         Object.keys(o).forEach(function (k) { walk(o[k]); });
       })(window.SITE);
       var list = Object.keys(urls);
-      total = list.length + 2; done = 0;
+      total = list.length + 3; done = 0;
       list.forEach(function (u) { var i = new Image(); i.onload = i.onerror = step; if (/^https/.test(u)) i.crossOrigin = "anonymous"; i.src = u; });
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(step, step);
-      step(); /* the scripts, including the 3D camera, have run by now */
+      step(); /* the scripts have run by now */
+      (window.scene3d || Promise.resolve()).then(step, step); /* 3D camera ready */
     }
     document.addEventListener("DOMContentLoaded", collect);
     function open() {
