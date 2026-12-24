@@ -67,10 +67,22 @@ function start() {
     }));
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t;
   }
-  const speckle = grain(2600, 1, 2.6, 2, 2), leather = grain(900, 3, 7, 2, 3);
-  const magnesium = () => M(0x3a3b3f, 0.62, 0.52, { bumpMap: speckle, bumpScale: 0.6 });
+  const speckle = grain(2600, 1, 2.6, 4, 4);
+  const leather = (() => { /* pebbled leatherette: packed rounded cells with creases between them */
+    const t = new THREE.CanvasTexture(canvas(512, 512, (g, W, H) => {
+      g.fillStyle = "#303030"; g.fillRect(0, 0, W, H);
+      const n = 34, c = W / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const x = (i + 0.2 + Math.random() * 0.6) * c, y = (j + 0.2 + Math.random() * 0.6) * c, r = c * (0.55 + Math.random() * 0.2);
+        const gr = g.createRadialGradient(x - r * 0.2, y - r * 0.2, 0, x, y, r); gr.addColorStop(0, "#e8e8e8"); gr.addColorStop(0.7, "#a8a8a8"); gr.addColorStop(1, "rgba(60,60,60,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    }));
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5, 2.5); return t;
+  })();
+  const magnesium = () => M(0x45464b, 0.66, 0.5, { bumpMap: speckle, bumpScale: 0.3 });
+  magnesium.seam = () => M(0x0b0b0c, 0.3, 0.7);
   const black = () => M(0x151517, 0.4, 0.5, { bumpMap: speckle, bumpScale: 0.35 }), satin = () => M(0x232327, 0.75, 0.32),
-        rubber = () => M(0x111113, 0.05, 0.78), grip = () => M(0x121214, 0.12, 0.66, { bumpMap: leather, bumpScale: 3 }),
+        rubber = () => M(0x111113, 0.05, 0.78), grip = () => M(0x121214, 0.12, 0.66, { bumpMap: leather, bumpScale: 4 }),
         steel = () => M(0xc3c6cc, 1, 0.22), brushed = () => M(0x9a9ea6, 1, 0.38), gold = () => M(0xd9b36a, 1, 0.26),
         copper = () => M(0xc07435, 1, 0.34), red = () => M(0xa5101c, 0.35, 0.3), hole = () => M(0x050506, 0.2, 0.9);
   const glass = () => new THREE.MeshPhysicalMaterial({ color: 0x1c2a40, metalness: 0.25, roughness: 0.025, transparent: true, opacity: 0.42, clearcoat: 1, clearcoatRoughness: 0.02,
@@ -115,6 +127,16 @@ function start() {
     const m = mesh(new THREE.LatheGeometry(pts, 96), glass(), 0, 0, z); m.rotation.x = Math.PI / 2; return m;
   };
   const screwHead = (r) => { const g = new THREE.Group(); g.add(cyl(r, 0.035, steel(), 0, 0, 0, 24), mesh(new THREE.BoxGeometry(r * 1.2, r * 0.26, 0.012), hole(), 0, 0, 0.022), mesh(new THREE.BoxGeometry(r * 0.26, r * 1.2, 0.012), hole(), 0, 0, 0.022)); return g; };
+
+  /* a machined push button facing +y: recess, bright collar, chamfered cap with a shallow dome */
+  const keyCap = (r, mat) => {
+    const g = new THREE.Group();
+    const prof = [[0, 0], [r, 0], [r, 0.05], [r * 0.9, 0.072], [r * 0.6, 0.082], [0, 0.086]].map((p) => new THREE.Vector2(p[0], p[1]));
+    g.add(post(r * 1.34, 0.022, hole(), 0, 0.004, 0), torus(r * 1.2, r * 0.085, satin(), 0, 0.018, 0).rotateX(Math.PI / 2), mesh(new THREE.LatheGeometry(prof, 48), mat || satin()));
+    return g;
+  };
+  /* printed legend lying on a face that looks up */
+  const legend = (group, text, w, h, x, y, z, color) => { const l = label(text, w, h, color); l.position.set(x, y, z); l.rotation.set(-Math.PI / 2, 0, Math.PI); group.add(l); return l; };
 
   /* ---------- the camera: a compact cinema body with a standard zoom ---------- */
   const rig = new THREE.Group(); scene.add(rig);
@@ -188,16 +210,26 @@ function start() {
     torus(0.085, 0.022, red(), 0.17, 0.3, 0.035), cyl(0.06, 0.02, hole(), 0.17, 0.3, 0.03), torus(0.085, 0.022, brushed(), 0.17, -0.02, 0.035), cyl(0.06, 0.02, hole(), 0.17, -0.02, 0.03));
   for (let i = 0; i < 11; i++) ports.add(box(0.24, 0.022, 0.03, 0.008, hole(), 0.2, -0.3 - i * 0.052, 0.025));
   const hdmi = label("HDMI", 0.22, 0.08); hdmi.position.set(-0.18, 0.0, 0.03); ports.add(hdmi);
+  [["MIC", 0.17, 0.44], ["PHONES", 0.17, 0.12], ["USB-C  PD", 0.05, -0.93]].forEach((t) => { const l = label(t[0], 0.28, 0.055); l.position.set(t[1], t[2], 0.03); ports.add(l); });
+  [-0.12, 0.14].forEach((x) => ports.add(box(0.2, 0.09, 0.03, 0.04, steel(), x, -0.79, 0.022), box(0.15, 0.045, 0.03, 0.02, hole(), x, -0.79, 0.032), box(0.1, 0.012, 0.012, 0.004, black(), x, -0.79, 0.047)));
+  [[-0.33, 0.57], [0.3, 0.57], [-0.33, -0.83], [0.3, -0.83]].forEach((q) => { const sc = screwHead(0.022); sc.position.set(q[0], q[1], 0.028); ports.add(sc); });
   [-1.87, 1.87].forEach((x) => { const lug = torus(0.11, 0.028, steel(), x, 0.82, -0.05); lug.rotation.y = Math.PI / 2; front.add(lug); });
-  const door = part("door", [-1.6, 0, -0.9], true);
-  door.add(box(0.05, 1.35, 0.6, 0.02, magnesium(), -1.87, -0.15, -0.16));
+  /* card bay with two slots, behind a hinged door */
+  front.add(box(0.03, 1.22, 0.56, 0.01, black(), -1.853, -0.15, -0.16));
+  [0.13, -0.43].forEach((y, n) => {
+    front.add(box(0.03, 0.5, 0.09, 0.01, hole(), -1.868, y, -0.16), box(0.02, 0.56, 0.014, 0.003, brushed(), -1.874, y, -0.098), box(0.02, 0.56, 0.014, 0.003, brushed(), -1.874, y, -0.222));
+    const l = label(n ? "B" : "A", 0.09, 0.1); l.position.set(-1.872, y, 0.02); l.rotation.y = -Math.PI / 2; front.add(l);
+  });
+  const door = part("door", [0, 0, 0], true), doorHinge = new THREE.Group(); doorHinge.position.set(-1.89, -0.15, -0.46); door.add(doorHinge);
+  doorHinge.add(box(0.045, 1.3, 0.62, 0.02, magnesium(), 0, 0, 0.31), box(0.02, 1.16, 0.48, 0.008, rubber(), 0.028, 0, 0.31), post(0.035, 1.3, satin(), 0, 0, 0, 20));
+  const cardsTag = label("CARD", 0.3, 0.085); cardsTag.position.set(-0.026, 0, 0.32); cardsTag.rotation.y = -Math.PI / 2; doorHinge.add(cardsTag);
   for (let i = 0; i < 9; i++) front.add(box(0.03, 0.028, 0.34, 0.008, hole(), -1.86, 0.62 + i * 0.045 - 0.02, 0.15));
 
   /* rear plate and controls (seen from behind, the grip is on the right) */
   const rear = part("rear", [0, 0, -1.45], true);
   rear.add(box(3.66, 2.06, 0.3, 0.09, magnesium(), 0, -0.02, -0.38), box(0.24, 1.9, 0.12, 0.05, grip(), -1.73, -0.05, -0.53));
   const printed = (text, w, h, u, y, z, color) => { const l = label(text, w, h, color); l.position.set(-u, y, z); l.rotation.y = Math.PI; rear.add(l); };
-  const button = (u, y, r, text, inner) => { rear.add(cyl(r + 0.025, 0.05, black(), -u, y, -0.545, 32), cyl(r, 0.08, satin(), -u, y, -0.57, 32)); if (text) printed(text, r * (text.length > 1 ? 1.7 : 0.9), r * (text.length > 1 ? 0.6 : 1.15), u, y, -0.615, inner); };
+  const button = (u, y, r, text, inner) => { const k = keyCap(r); k.position.set(-u, y, -0.535); k.rotation.x = -Math.PI / 2; rear.add(k); if (text) printed(text, r * (text.length > 1 ? 1.5 : 0.85), r * (text.length > 1 ? 0.55 : 1.05), u, y, -0.624, inner); };
   /* power switch, MODE, MENU, thumb dial */
   rear.add(box(0.46, 0.2, 0.06, 0.09, black(), 1.42, 0.78, -0.55), box(0.2, 0.15, 0.08, 0.04, brushed(), 1.48, 0.78, -0.58));
   printed("ON · OFF", 0.4, 0.07, -1.42, 0.93, -0.535);
@@ -213,9 +245,21 @@ function start() {
   printed("DISP", 0.2, 0.06, 1.32, -0.105, -0.592); printed("SHUTTER", 0.34, 0.058, 1.32, -0.615, -0.592);
   [["ZEBRA", 1.075, Math.PI / 2], ["PEAKING", 1.565, -Math.PI / 2]].forEach((t) => { const l = label(t[0], 0.3, 0.055); l.position.set(-t[1], -0.36, -0.592); l.rotation.set(0, Math.PI, t[2]); rear.add(l); });
   button(1.17, -0.8, 0.1, "▶"); button(1.49, -0.8, 0.1, "4");
+  /* multi-selector stick, tally lamp */
+  const stick = new THREE.Group(); stick.position.set(-0.7, 0.8, -0.535); stick.rotation.x = -Math.PI / 2; rear.add(stick);
+  stick.add(post(0.14, 0.03, black(), 0, 0.01, 0), post(0.055, 0.08, satin(), 0, 0.05, 0), post(0.095, 0.05, rubber(), 0, 0.1, 0));
+  for (let i = 0; i < 24; i++) { const a = i * 0.2618; stick.add(post(0.008, 0.012, black(), Math.cos(a) * 0.06, 0.128, Math.sin(a) * 0.06, 6)); }
+  rear.add(cyl(0.032, 0.02, red(), 1.68, 0.78, -0.54, 16));
   /* screen hinge */
   [0.28, -0.68].forEach((y) => rear.add(post(0.075, 0.38, black(), 1.58, y, -0.57, 32), post(0.085, 0.05, satin(), 1.58, y, -0.57, 32)));
   [[1.72, 0.95], [-1.72, -0.98], [1.72, -0.98]].forEach((s) => { const sc = screwHead(0.035); sc.position.set(s[0], s[1], -0.535); sc.rotation.y = Math.PI; rear.add(sc); });
+
+  /* the join between the two halves of the body, and the base with its tripod socket */
+  [1.035, -1.075].forEach((y) => front.add(box(3.6, 0.012, 0.02, 0.004, magnesium.seam(), 0, y, -0.105)));
+  [-1.852, 1.852].forEach((x) => front.add(box(0.012, 1.9, 0.02, 0.004, magnesium.seam(), x, -0.02, -0.105)));
+  front.add(box(1.5, 0.05, 0.7, 0.02, black(), 0.35, -1.085, 0.14), post(0.14, 0.035, steel(), 0.0, -1.115, 0.16), post(0.09, 0.04, hole(), 0.0, -1.118, 0.16), post(0.045, 0.035, hole(), 0.42, -1.115, 0.16));
+  [0.075, 0.055, 0.035].forEach((r) => front.add(torus(r, 0.005, brushed(), 0.0, -1.14, 0.16).rotateX(Math.PI / 2)));
+  const plate = label("DAVYNE CINE  ·  DC-1  ·  NAIROBI", 1.0, 0.07, "#8f8b82"); plate.position.set(0.75, -1.113, 0.36); plate.rotation.x = Math.PI / 2; front.add(plate);
 
   /* flat top plate: shoe, mounting points, record button, zoom lever */
   const top = part("top", [0, 1.25, 0], true);
@@ -224,12 +268,18 @@ function start() {
   [-0.19, 0.39].forEach((x) => top.add(box(0.07, 0.08, 0.56, 0.01, brushed(), x, 1.2, -0.12), box(0.13, 0.025, 0.56, 0.008, brushed(), x + (x < 0.1 ? 0.04 : -0.04), 1.245, -0.12)));
   for (let i = 0; i < 9; i++) top.add(box(0.022, 0.015, 0.12, 0.004, gold(), 0.0 + i * 0.025, 1.202, -0.3));
   [[0.95, -0.1], [1.45, -0.1], [-0.55, -0.34]].forEach((h) => top.add(post(0.11, 0.035, steel(), h[0], 1.145, h[1]), post(0.072, 0.04, hole(), h[0], 1.15, h[1]), torus(0.05, 0.008, brushed(), h[0], 1.172, h[1]).rotateX(Math.PI / 2)));
-  top.add(post(0.19, 0.08, black(), -0.82, 1.17, 0.06), post(0.13, 0.07, red(), -0.82, 1.215, 0.06));
-  const rec = label("REC", 0.19, 0.08, "#fff"); rec.position.set(-0.82, 1.253, 0.06); rec.rotation.set(-Math.PI / 2, 0, Math.PI); top.add(rec);
-  [["1", -1.66, -0.3], ["2", -1.12, -0.32], ["3", -0.82, -0.32]].forEach((b) => { top.add(post(0.1, 0.09, satin(), b[1], 1.18, b[2])); const l = label(b[0], 0.08, 0.1); l.position.set(b[1], 1.228, b[2]); l.rotation.set(-Math.PI / 2, 0, Math.PI); top.add(l); });
+  const rk = keyCap(0.14, red()); rk.position.set(-0.82, 1.14, 0.06); rk.scale.y = 1.25; top.add(rk);
+  legend(top, "REC", 0.18, 0.075, -0.82, 1.253, 0.06, "#fff");
+  [["1", -1.66, -0.3, "IRIS"], ["2", -1.12, -0.32, "WB"], ["3", -0.82, -0.32, "ISO"]].forEach((b) => { const k = keyCap(0.095); k.position.set(b[1], 1.14, b[2]); top.add(k); legend(top, b[0], 0.07, 0.09, b[1], 1.229, b[2]); legend(top, b[3], 0.17, 0.062, b[1], 1.138, b[2] + 0.19); });
+  legend(top, "W", 0.09, 0.09, -1.16, 1.138, 0.3); legend(top, "T", 0.09, 0.09, -1.74, 1.138, 0.3);
+  /* threads inside the mounting points, microphone holes, tally lamp, sensor-plane mark */
+  [[0.95, -0.1], [1.45, -0.1], [-0.55, -0.34]].forEach((h) => { [0.066, 0.05, 0.034].forEach((r, n) => top.add(torus(r, 0.005, brushed(), h[0], 1.171 - n * 0.002, h[1]).rotateX(Math.PI / 2))); });
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 3; b++) top.add(post(0.014, 0.012, hole(), 0.5 + a * 0.042 + (b % 2) * 0.021, 1.137, 0.16 + b * 0.037 + 0.04, 10));
+  top.add(post(0.035, 0.02, red(), -0.3, 1.14, 0.24, 20), torus(0.05, 0.007, steel(), -0.3, 1.142, 0.24).rotateX(Math.PI / 2));
+  top.add(torus(0.055, 0.007, brushed(), -0.3, 1.14, -0.02).rotateX(Math.PI / 2), box(0.19, 0.006, 0.012, 0.002, brushed(), -0.3, 1.14, -0.02));
   top.add(post(0.3, 0.1, black(), -1.45, 1.17, 0.2), post(0.24, 0.08, satin(), -1.45, 1.25, 0.2), box(0.13, 0.08, 0.26, 0.04, brushed(), -1.45, 1.24, 0.46), post(0.14, 0.07, steel(), -1.45, 1.31, 0.2));
   const dialG = new THREE.Group(); dialG.position.set(-1.45, 1.17, 0.2); dialG.rotation.x = Math.PI / 2; top.add(dialG); knurl(dialG, 0.3, 0.09, 56, rubber(), 0, 0.018);
-  const brand = label("DAVYNE  CINE", 0.9, 0.13); brand.position.set(0.85, 1.142, 0.2); brand.rotation.set(-Math.PI / 2, 0, 0); top.add(brand);
+  const brand = label("DAVYNE  CINE", 0.9, 0.13); brand.position.set(1.22, 1.142, 0.2); brand.rotation.set(-Math.PI / 2, 0, 0); top.add(brand);
 
   /* ---------- internals ---------- */
   /* cooling fan and heatsink */
@@ -249,7 +299,7 @@ function start() {
   [[-0.95, 0], [0.95, 0]].forEach((s) => { for (let i = 0; i < 9; i++) g.add(box(0.14, 0.018, 0.05, 0.006, copper(), s[0], LY - 0.2 + i * 0.048, -0.02)); });
   g.add(box(0.5, 0.2, 0.012, 0.004, copper(), 0, LY - 0.66, -0.02));
 
-  g = part("board", [0, -2.2, -0.2]);
+  g = part("board", [0.2, -2.25, 1.25]);
   g.add(box(2.6, 1.5, 0.05, 0.015, pcb(), 0.1, -0.15, -0.2));
   const chipAt = (w, h, x, y) => { g.add(box(w, h, 0.07, 0.008, black(), x, y, -0.14)); for (let i = 0; i < Math.floor(w / 0.06); i++) [1, -1].forEach((s) => g.add(box(0.025, 0.06, 0.012, 0.003, steel(), x - w / 2 + 0.045 + i * 0.06, y + s * (h / 2 + 0.025), -0.165))); };
   chipAt(0.66, 0.6, -0.05, -0.1); chipAt(0.36, 0.3, 0.82, 0.22); chipAt(0.3, 0.3, 0.8, -0.5); chipAt(0.5, 0.2, -0.75, 0.3);
@@ -257,15 +307,44 @@ function start() {
   for (let i = 0; i < 90; i++) g.add(box(0.05, 0.028, 0.03, 0.005, i % 3 ? M(0x8a6b3f, 0.6, 0.4) : black(), -1.1 + Math.random() * 2.4, -0.8 + Math.random() * 1.25, -0.16));
   [[-1.0, -0.45], [1.15, 0.45], [0.3, -0.7]].forEach((c) => g.add(box(0.3, 0.09, 0.08, 0.01, M(0xd9d4c5, 0.1, 0.5), c[0], c[1], -0.14)));
 
-  g = part("battery", [-2.7, -1.15, 0.2]);
-  g.add(box(0.58, 1.12, 0.46, 0.07, M(0x1d1e22, 0.25, 0.55), -1.38, -0.42, 0.15), box(0.4, 0.05, 0.3, 0.01, black(), -1.38, 0.16, 0.15));
-  for (let i = 0; i < 3; i++) g.add(box(0.06, 0.04, 0.14, 0.008, gold(), -1.5 + i * 0.12, 0.19, 0.15));
-  const bl = label("DO POWER  2280mAh", 0.9, 0.12, "#d9d6cf"); bl.position.set(-1.38, -0.42, 0.385); bl.rotation.z = Math.PI / 2; g.add(bl);
-  g = part("card", [-2.6, 0.55, -0.4]);
-  const cardFace = paint(256, 344, (x, W, H) => { x.fillStyle = "#17171a"; x.fillRect(0, 0, W, H); x.fillStyle = "#d9a927"; x.fillRect(0, 44, W, 62); x.fillStyle = "#111"; x.font = "900 42px Arial"; x.fillText("TOUGH", 22, 90);
-    x.fillStyle = "#eee"; x.font = "900 62px Arial"; x.fillText("160GB", 22, 190); x.font = "700 30px Arial"; x.fillText("CFexpress  A", 22, 240); x.fillText("800 MB/s", 22, 284); });
-  g.add(box(0.05, 0.62, 0.42, 0.012, black(), -1.62, -0.1, -0.16));
-  const face = mesh(new THREE.PlaneGeometry(0.42, 0.62), M(0xffffff, 0.1, 0.45, { map: cardFace }), -1.648, -0.1, -0.16); face.rotation.y = -Math.PI / 2; g.add(face);
+  /* battery: drops out of the base of the grip, then comes forward */
+  const texPlane = (w, h, tex) => mesh(new THREE.PlaneGeometry(w, h), M(0xffffff, 0.1, 0.55, { map: tex }));
+  const batteryFace = paint(512, 1024, (x, W, H) => {
+    x.fillStyle = "#1b1c20"; x.fillRect(0, 0, W, H); x.strokeStyle = "#3a3b40"; x.lineWidth = 6; x.strokeRect(24, 24, W - 48, H - 48);
+    x.fillStyle = "#e9e4d8"; x.font = "900 88px Arial"; x.fillText("DAVYNE", 56, 160); x.font = "700 40px Arial"; x.fillText("POWER CELL  DC-Z", 58, 225);
+    x.fillStyle = "#3fbf6b"; x.fillRect(56, 270, 130, 130); x.fillStyle = "#0d2414"; x.font = "900 110px Arial"; x.fillText("Z", 88, 374);
+    x.fillStyle = "#e9e4d8"; x.font = "900 66px Arial"; x.fillText("2280mAh", 56, 520); x.font = "700 46px Arial"; x.fillText("7.2V   16.4Wh", 56, 590);
+    x.fillStyle = "#9b978d"; x.font = "400 30px Arial"; ["Li-ion rechargeable battery pack", "Charge with the matching charger", "Do not open, crush or heat"].forEach((t, i) => x.fillText(t, 56, 690 + i * 46));
+    x.fillStyle = "#e9e4d8"; for (let i = 0, p = 56; p < 420; i++) { const w = 3 + (i * 7) % 9; x.fillRect(p, 860, w, 90); p += w + 4 + (i % 3) * 3; } });
+  const battery = part("battery", [0, 0, 0]);
+  battery.add(box(0.56, 1.12, 0.46, 0.08, M(0x1d1e22, 0.3, 0.5, { bumpMap: speckle, bumpScale: 0.5 }), -1.38, -0.42, 0.15), box(0.4, 0.05, 0.3, 0.01, black(), -1.38, 0.16, 0.15),
+    box(0.12, 0.09, 0.47, 0.02, black(), -1.6, -0.93, 0.15), box(0.06, 0.8, 0.05, 0.02, black(), -1.11, -0.42, 0.3));
+  for (let i = 0; i < 3; i++) battery.add(box(0.06, 0.04, 0.14, 0.008, gold(), -1.5 + i * 0.12, 0.19, 0.15));
+  const bf = texPlane(0.46, 0.92, batteryFace); bf.position.set(-1.664, -0.4, 0.15); bf.rotation.y = -Math.PI / 2; battery.add(bf);
+  const bf2 = texPlane(0.46, 0.92, batteryFace); bf2.position.set(-1.38, -0.42, 0.382); battery.add(bf2);
+  /* its door in the base, with a latch */
+  const lid = part("lid", [0, 0, 0], true), lidHinge = new THREE.Group(); lidHinge.position.set(-1.02, -1.1, 0.15); lid.add(lidHinge);
+  lidHinge.add(box(0.74, 0.055, 0.56, 0.02, magnesium(), -0.37, 0, 0), box(0.14, 0.035, 0.22, 0.012, satin(), -0.56, -0.035, 0), post(0.028, 0.56, satin(), 0, 0, 0, 16).rotateX(Math.PI / 2));
+
+  /* two memory cards: each slides out of its slot, then turns to show its face */
+  const flash = paint(512, 760, (x, W, H) => {
+    x.fillStyle = "#18181c"; x.fillRect(0, 0, W, H); x.fillStyle = "#d4af6a"; x.fillRect(0, 70, W, 150); x.fillStyle = "#141414"; x.font = "900 96px Arial"; x.fillText("DAVYNE", 40, 182);
+    x.fillStyle = "#fff"; x.font = "900 150px Arial"; x.fillText("160", 36, 420); x.font = "900 70px Arial"; x.fillText("GB", 320, 420);
+    x.font = "700 56px Arial"; x.fillText("CFexpress  A", 40, 540); x.fillText("R 800  W 700 MB/s", 40, 630); x.fillStyle = "#9b978d"; x.font = "400 36px Arial"; x.fillText("cinema grade flash card", 40, 700); });
+  const sd = paint(512, 680, (x, W, H) => {
+    x.clearRect(0, 0, W, H); x.fillStyle = "#101c38"; x.beginPath(); x.moveTo(0, 0); x.lineTo(W - 110, 0); x.lineTo(W, 110); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+    x.fillStyle = "#b3202a"; x.fillRect(0, 430, W, 250); x.fillStyle = "#fff"; x.font = "900 84px Arial"; x.fillText("DAVYNE", 36, 130); x.font = "700 44px Arial"; x.fillText("EXTREME", 38, 195);
+    x.font = "900 150px Arial"; x.fillText("64", 36, 380); x.font = "900 66px Arial"; x.fillText("GB", 220, 380); x.font = "700 52px Arial"; x.fillText("SDXC  V90  U3", 36, 530); x.fillText("300 MB/s", 36, 610); });
+  const memory = (y, isSd) => {
+    const p = part(isSd ? "card2" : "card", [0, 0, 0]), inner = new THREE.Group(); inner.position.set(-1.5, y, -0.16); inner.rotation.y = Math.PI / 2; p.add(inner);
+    /* built facing +z; turned so it sits edge-on in the slot */
+    inner.add(box(0.44, 0.5, 0.045, 0.012, M(isSd ? 0x101c38 : 0x1a1a1e, 0.25, 0.45), 0, 0, -0.005));
+    const face = mesh(new THREE.PlaneGeometry(0.43, isSd ? 0.5 : 0.52), M(0xffffff, 0.1, 0.42, { map: isSd ? sd : flash, transparent: false, alphaTest: 0.5 }), 0, 0, 0.019); inner.add(face);
+    for (let i = 0; i < (isSd ? 8 : 12); i++) inner.add(box(isSd ? 0.032 : 0.02, 0.11, 0.006, 0.002, gold(), -0.17 + i * (isSd ? 0.049 : 0.031), isSd ? 0.17 : 0.19, -0.03));
+    inner.add(box(0.3, 0.02, 0.012, 0.003, black(), 0, -0.255, 0));
+    return { p, inner };
+  };
+  const cards = [memory(0.13, false), memory(-0.43, true)];
 
   /* rear screen: photographs and films */
   const SX = 0.36, SY = -0.22; /* screen centre */
@@ -427,7 +506,7 @@ function start() {
   const QA = LEAD / ALL, QB = 1 - TAIL / ALL;
   const fromScroll = (q) => q < QA ? (q / QA) * FROM : q < QB ? FROM + ((q - QA) / (QB - QA)) * (OUT - FROM) : OUT + ((q - QB) / (1 - QB)) * (1 - OUT);
   track.style.height = ALL + 100 + "vh";
-  const yawKeys = [[0, -0.55], [0.14, -1.05], [0.22, -1.42]];
+  const yawKeys = [[0, -0.55], [0.14, 1.05], [0.22, 1.4]]; /* while apart, the card and battery side faces the viewer */
   CH.forEach((c, i) => { const y = Math.PI * (2 * i + 1); yawKeys.push([FROM + span * (i + 0.22), y], [FROM + span * (i + 0.78), y]); });
   yawKeys.push([1, Math.PI * 2 * (CH.length + 1) - 0.55]);
   function yawAt(p) {
@@ -479,6 +558,15 @@ function start() {
     bar.style.transform = "scaleY(" + p + ")";
 
     parts.forEach((q) => q.g.position.copy(q.explode).multiplyScalar(open));
+    /* doors swing first, then the battery drops and the cards slide out, then they come forward */
+    const swing = smooth(0, 0.3, open), slide = smooth(0.15, 0.6, open), fly = smooth(0.5, 1, open);
+    doorHinge.rotation.y = -2.5 * swing; lidHinge.rotation.z = 1.9 * swing;
+    battery.position.set(-1.0 * fly, -1.25 * slide, 0.6 * fly);
+    cards.forEach((c, n) => {
+      c.p.position.set(-0.8 * slide - (n ? 1.25 : 1.5) * fly, (n ? -0.2 : 0.7) * fly, (n ? 1.05 : 0.45) * fly);
+      c.inner.rotation.y = Math.PI / 2 * (1 - fly) - 1.25 * fly; /* face the viewer */
+      c.inner.scale.setScalar(1 + 0.45 * fly);
+    });
     look += ((i >= 0 ? 1 : 0) - look) * (1 - Math.exp(-5 * dt));
     const ghost = 1 - open * 0.74;
     shellMats.forEach((m) => { const tr = ghost < 0.99 || m.userData.clear; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = ghost; if (!m.userData.clear) m.depthWrite = ghost > 0.9; });
@@ -507,13 +595,13 @@ function start() {
     /* framing: camera sits beside the card on wide screens, above it on phones */
     const wide = W > 860, half = Math.tan((camera.fov * Math.PI) / 360), intro = 1 - smooth(0.04, 0.14, p);
     const out = smooth(OUT, 0.98, p);
-    const needH = 2.1 + intro * 0.35 + open * 1.75 + out * 0.9, needW = 2.3 + open * 1.9 + (wide ? 0 : intro * 0.55);
+    const needH = 2.1 + intro * 0.35 + open * 1.75 + out * 0.9, needW = 2.3 + open * (wide ? 1.9 : 2.7) + (wide ? 0 : intro * 0.55);
     const dist = Math.max(needH / half, needW / (half * camera.aspect));
     /* while a chapter shows: the back of the camera (wide), or close on the screen (phones) */
     const near = wide ? Math.max(1.55 / half, 2.05 / 0.62 / (half * camera.aspect)) : Math.max(1.25 / half, 1.3 / (half * camera.aspect));
     const mix = (a, b) => a + (b - a) * look;
     const sx = wide ? 0 : -SX * look; /* centre the screen on phones */
-    const cx = -0.55 * open * (1 - look) + sx - (wide ? 0 : 0.3 * intro); /* keep the separated parts centred */
+    const cx = (wide ? 0.45 : 0.75) * open * (1 - look) + sx - (wide ? 0 : 0.3 * intro); /* keep the separated parts centred */
     camera.position.set(cx, mix(0.2, wide ? 0 : SY), mix(dist + 1.4, 0.65 + near + (1 + facing) * 1.3 + turned * 2.8) /* step back while the lens swings past */); camera.lookAt(cx, mix(0.15, wide ? 0 : SY), mix(0.3, 0.65));
     if (!reduce) {
       const free = (1 - look * 0.75) * (drag ? 0 : 1), drift = matchMedia("(hover: none)").matches ? Math.sin(time / 3400) * 0.22 : mx;
